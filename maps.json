@@ -1,12 +1,3 @@
 {
-  "maps": [
-    {
-      "id": "1579262956061986826",
-      "titre": "teste",
-      "description": "salut code -",
-      "code": "1234-5678-9012",
-      "tags": [],
-      "image": "images/map-1579262956061986826.png"
-    }
-  ]
+  "maps": []
 }
