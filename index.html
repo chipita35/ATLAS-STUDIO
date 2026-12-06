@@ -227,10 +227,25 @@ h2{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0 0 10px;text-wrap:bala
 .reviews{display:grid;place-items:center;text-align:center;padding:40px 24px;border-radius:24px;border:1px dashed var(--line);background:var(--card)}
 .reviews .stars-row{color:var(--or);font-size:28px;letter-spacing:6px}
 .reviews p{color:var(--mute);max-width:520px;margin:10px auto 20px}
+.score{display:flex;flex-wrap:wrap;align-items:center;gap:18px 28px;margin:0 0 26px;padding:22px 26px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.score .big{font-size:clamp(40px,6vw,56px);font-weight:700;line-height:1}
+.score .big small{font-size:18px;color:var(--mute);font-weight:500}
+.score .st{color:var(--or);font-size:24px;letter-spacing:3px}
+.score .n{color:var(--mute);font-size:14px}
+.score .btn{margin-left:auto}
+.avis-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px}
+.avis{padding:22px;border-radius:20px;background:var(--card);border:1px solid var(--line);transition:transform .25s,border-color .25s}
+.avis:hover{transform:translateY(-6px);border-color:rgba(255,122,61,.55)}
+.avis .who{display:flex;align-items:center;gap:12px}
+.avis .who img,.avis .who .ph{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--bg)}
+.avis .who b{display:block}.avis .who small{color:var(--mute)}
+.avis .st{color:var(--or);letter-spacing:2px;margin:12px 0 4px}.avis .st .off{color:var(--line)}
+.avis h3{margin:0 0 6px;font-size:17px}.avis p{margin:0;color:var(--mute);font-size:15px;white-space:pre-line}
 </style>
 <section class="band" id="avis"><div class="wrap">
   <h2>Avis clients</h2>
-  <div class="reviews">
+  <div id="avis-live"></div>
+  <div class="reviews" id="avis-empty">
     <div class="stars-row" aria-hidden="true">★★★★★</div>
     <p>Les avis de nos clients s'afficheront ici. Tu veux être le premier ? Ouvre un ticket sur le Discord.</p>
     <a class="btn main discord" href="#">Passer commande</a>
@@ -341,6 +356,48 @@ footer p{margin:0}
     if (window.addReveal) addReveal(mapsGrid);
   }).catch(() => {});
 
+  // avis : avis.json est rempli automatiquement par le bot depuis le forum avis-clients
+  const stars = (n) => {
+    const w = document.createElement('div'); w.className = 'st'; w.setAttribute('aria-label', `${n} sur 5`);
+    for (let i = 1; i <= 5; i++) { const sp = document.createElement('span'); sp.textContent = '★'; if (i > n) sp.className = 'off'; w.append(sp); }
+    return w;
+  };
+  fetch('avis.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(data => {
+    const list = data && Array.isArray(data.avis) ? data.avis.filter(a => Number.isFinite(a.note)) : [];
+    if (!list.length) return;
+    const live = document.getElementById('avis-live');
+    const avg = list.reduce((t, a) => t + a.note, 0) / list.length;
+    const score = document.createElement('div'); score.className = 'score';
+    const big = document.createElement('div'); big.className = 'big';
+    big.append(avg.toFixed(1).replace('.', ','));
+    const sm = document.createElement('small'); sm.textContent = ' / 5'; big.append(sm);
+    const st = stars(Math.round(avg)); st.style.fontSize = '24px';
+    const n = document.createElement('div'); n.className = 'n'; n.textContent = `${list.length} avis client${list.length > 1 ? 's' : ''}`;
+    const col = document.createElement('div'); col.append(st, n);
+    const btn = document.querySelector('#avis-empty .btn').cloneNode(true);
+    score.append(big, col, btn);
+    const grid = document.createElement('div'); grid.className = 'avis-grid';
+    for (const a of list) {
+      const card = document.createElement('div'); card.className = 'avis';
+      const who = document.createElement('div'); who.className = 'who';
+      let pic;
+      if (typeof a.avatar === 'string' && a.avatar.startsWith('https://cdn.discordapp.com/')) {
+        pic = document.createElement('img'); pic.src = a.avatar; pic.alt = ''; pic.loading = 'lazy';
+      } else { pic = document.createElement('div'); pic.className = 'ph'; }
+      const id = document.createElement('div');
+      const b = document.createElement('b'); b.textContent = a.nom || 'Client';
+      const d = document.createElement('small'); d.textContent = a.date || '';
+      id.append(b, d); who.append(pic, id);
+      const h = document.createElement('h3'); h.textContent = a.titre || '';
+      const p = document.createElement('p'); p.textContent = a.texte || '';
+      card.append(who, stars(a.note), h, p);
+      grid.append(card);
+    }
+    live.replaceChildren(score, grid);
+    document.getElementById('avis-empty').remove();
+    if (window.addReveal) addReveal(live);
+  }).catch(() => {});
+
   // ciel étoilé
   const sky = document.getElementById('stars');
   const drawStars = () => {
@@ -362,9 +419,9 @@ footer p{margin:0}
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add('on'); revealObs.unobserve(e.target); }
   }, { threshold: .15 });
   window.addReveal = (root = document) => {
-    const groups = root.querySelectorAll('.grid, .maps, .prices, .steps, .team, .infos');
+    const groups = root.querySelectorAll('.grid, .maps, .prices, .steps, .team, .infos, .avis-grid');
     for (const g of groups) [...g.children].forEach((c, i) => c.style.setProperty('--d', `${Math.min(i, 6) * .08}s`));
-    for (const el of root.querySelectorAll('.band h2, .band .lead, .card, .map, .price, .step, .member, .reviews, .infos span')) {
+    for (const el of root.querySelectorAll('.band h2, .band .lead, .card, .map, .price, .step, .member, .reviews, .infos span, .avis, .score')) {
       if (!el.classList.contains('reveal')) { el.classList.add('reveal'); revealObs.observe(el); }
     }
   };
