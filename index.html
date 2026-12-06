@@ -145,17 +145,25 @@ h2{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0 0 10px;text-wrap:bala
 </div></section>
 
 <style>
-.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
 .map{border-radius:20px;overflow:hidden;border:1px dashed var(--line);background:var(--card)}
 .map .pic{aspect-ratio:16/9;display:grid;place-items:center;background:
   radial-gradient(circle at 30% 30%,rgba(255,122,61,.25),transparent 55%),linear-gradient(160deg,#1E2740,#0F1420)}
 .map .pic svg{width:70px;opacity:.5}
+.map.real{border-style:solid}
+.map .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.map .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.map .tags span{font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(255,122,61,.12);color:var(--or2)}
+.map .code{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:8px 8px 8px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.map .code b{font-family:ui-monospace,Consolas,monospace;letter-spacing:1px;white-space:nowrap}
+.map .code button{min-height:36px;padding:0 14px;border:0;border-radius:9px;background:var(--or);color:#0F1420;font:600 13px Poppins,sans-serif;cursor:pointer}
+.map .code button:hover{background:var(--or2)}
 .map .body{padding:18px 20px}.map h3{margin:0;font-size:18px}.map p{margin:4px 0 0;color:var(--mute);font-size:14px}
 </style>
 <section class="band" id="maps"><div class="wrap">
   <h2>Nos maps</h2>
-  <p class="lead">Nos premières maps RP arrivent bientôt. Rejoins le Discord pour être prévenu dès leur sortie.</p>
-  <div class="maps">
+  <p class="lead" id="maps-lead">Nos premières maps RP arrivent bientôt. Rejoins le Discord pour être prévenu dès leur sortie.</p>
+  <div class="maps" id="maps-grid">
     <div class="map"><div class="pic"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#mark"/></svg></div><div class="body"><h3>Bientôt disponible</h3><p>Code d'île : à venir</p></div></div>
     <div class="map"><div class="pic"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#mark"/></svg></div><div class="body"><h3>Bientôt disponible</h3><p>Code d'île : à venir</p></div></div>
     <div class="map"><div class="pic"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#mark"/></svg></div><div class="body"><h3>Bientôt disponible</h3><p>Code d'île : à venir</p></div></div>
@@ -293,6 +301,44 @@ footer p{margin:0}
     if (!data || !Array.isArray(data.membres) || !data.membres.length) return;
     const join = team.querySelector('.join');
     team.replaceChildren(...data.membres.map(card), join);
+  }).catch(() => {});
+
+  // maps : maps.json est mis à jour par le bot avec /site-map-ajouter
+  const mapsGrid = document.getElementById('maps-grid');
+  const mapCard = (m) => {
+    const d = document.createElement('div'); d.className = 'map real';
+    const pic = document.createElement('div'); pic.className = 'pic';
+    if (typeof m.image === 'string' && /^images\/[\w.-]+$/.test(m.image)) {
+      const img = document.createElement('img'); img.src = m.image; img.alt = ''; img.loading = 'lazy'; pic.append(img);
+    } else pic.innerHTML = '<svg viewBox="0 0 120 120" aria-hidden="true"><use href="#mark"/></svg>';
+    const body = document.createElement('div'); body.className = 'body';
+    const h = document.createElement('h3'); h.textContent = m.titre || 'Map';
+    body.append(h);
+    if (m.description) { const p = document.createElement('p'); p.textContent = m.description; body.append(p); }
+    if (Array.isArray(m.tags) && m.tags.length) {
+      const t = document.createElement('div'); t.className = 'tags';
+      for (const tag of m.tags) { const sp = document.createElement('span'); sp.textContent = tag; t.append(sp); }
+      body.append(t);
+    }
+    if (m.code) {
+      const c = document.createElement('div'); c.className = 'code';
+      const b = document.createElement('b'); b.textContent = m.code;
+      const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Copier';
+      btn.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(m.code); btn.textContent = 'Copié !'; }
+        catch { btn.textContent = 'Sélectionne le code'; }
+        setTimeout(() => btn.textContent = 'Copier', 1800);
+      });
+      c.append(b, btn); body.append(c);
+    }
+    d.append(pic, body);
+    return d;
+  };
+  fetch('maps.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(data => {
+    if (!data || !Array.isArray(data.maps) || !data.maps.length) return;
+    mapsGrid.replaceChildren(...data.maps.map(mapCard));
+    document.getElementById('maps-lead').textContent = "Nos maps RP. Copie le code d'île et lance-la directement dans Fortnite.";
+    if (window.addReveal) addReveal(mapsGrid);
   }).catch(() => {});
 
   // ciel étoilé
