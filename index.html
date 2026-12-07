@@ -208,26 +208,28 @@ h2{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0 0 10px;text-wrap:bala
 .pre input,.pre select,.pre textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px Poppins,system-ui,sans-serif}
 .pre textarea{resize:vertical}.pre input:focus,.pre select:focus,.pre textarea:focus{outline:2px solid var(--or);outline-offset:1px}
 .pre .err{color:#E0486A;font-weight:400;font-size:13px}.pre-go{display:flex;flex-wrap:wrap;align-items:center;gap:14px}.pre-go button{border:0;cursor:pointer;font:inherit;font-weight:600}
-#pre-ok{color:var(--mute);font-size:14px;font-weight:500}
+#pre-ok{color:var(--mute);font-size:14px;font-weight:500}#pre-ok a{font-weight:600}.pre-go button:disabled{opacity:.6;cursor:wait}
 </style>
 <section class="band" id="commander"><div class="wrap">
   <h2>Comment commander</h2>
   <p class="lead">Tout se passe sur notre Discord, en privé avec l'équipe.</p>
   <div class="steps">
     <div class="step"><h3>Rejoins le Discord</h3><p>Accepte le règlement pour débloquer le serveur.</p></div>
-    <div class="step"><h3>Ouvre un ticket Commande</h3><p>Dans le salon support, clique sur Commande : un petit formulaire s'ouvre pour ton projet, ton délai et ton budget.</p></div>
+    <div class="step"><h3>Ouvre un ticket Commande</h3><p>Avec le formulaire juste en dessous, ou sur Discord dans le salon support, bouton Commande.</p></div>
     <div class="step"><h3>Reçois ton devis</h3><p>On te propose un prix et un délai. Tu acceptes directement dans le ticket.</p></div>
     <div class="step"><h3>On crée, tu testes</h3><p>On te tient au courant, puis on te livre ta map ou ton système.</p></div>
   </div>
   <form class="pre" id="pre" novalidate>
-    <div class="pre-head"><h3>Prépare ta commande ici</h3><p>Remplis ce formulaire, on le copie pour toi. Sur Discord, ouvre un ticket <b>Commande</b> et colle-le (Ctrl+V) dans « Ce que tu veux ».</p></div>
+    <div class="pre-head"><h3>Commande directement ici</h3><p>Remplis ce formulaire : ton ticket <b>Commande</b> s'ouvre tout seul sur notre Discord, avec toute ta demande dedans. Pas encore sur le serveur ? Rejoins-le, ton ticket t'y attendra.</p></div>
+    <label class="full"><span>Ton pseudo Discord</span><input name="pseudo" placeholder="chipita35" maxlength="40" autocomplete="off">
+      <span class="err" id="pseudo-err" hidden>Mets ton pseudo Discord pour qu'on puisse t'ouvrir le ticket.</span></label>
     <label><span>Type de projet</span>
       <select name="projet"><option>Map RP</option><option>Système Verse</option><option>UI / HUD</option><option>Correction de bug</option><option>Autre</option></select></label>
     <label><span>Budget <small>(facultatif)</small></span><input name="budget" placeholder="50 €" maxlength="50"></label>
     <label><span>Délai souhaité <small>(facultatif)</small></span><input name="delai" placeholder="Dans 2 semaines" maxlength="50"></label>
     <label class="full"><span>Ce que tu veux</span><textarea name="desc" rows="5" maxlength="1500" placeholder="Un téléphone RP avec banque, messages et GPS pour ma map Sunset City…"></textarea>
       <span class="err" id="pre-err" hidden>Décris ton projet en quelques mots.</span></label>
-    <div class="full pre-go"><button class="btn main" type="submit">Copier et aller sur Discord</button><span id="pre-ok" role="status"></span></div>
+    <div class="full pre-go"><button class="btn main" type="submit" id="pre-send">Envoyer ma demande</button><span id="pre-ok" role="status"></span></div>
   </form>
 </div></section>
 
@@ -329,26 +331,54 @@ footer p{margin:0}
     try { localStorage.setItem('atlas-theme', light ? 'light' : 'dark'); } catch (e) {}
   });
 
-  // pré-commande : copie le texte puis ouvre Discord
+  // commande : le site envoie la demande au bot, qui ouvre le ticket sur Discord
   const pre = document.getElementById('pre');
   const preErr = document.getElementById('pre-err');
+  const pseudoErr = document.getElementById('pseudo-err');
+  const preOk = document.getElementById('pre-ok');
+  const preSend = document.getElementById('pre-send');
   pre.desc.addEventListener('input', () => { preErr.hidden = true; });
+  pre.pseudo.addEventListener('input', () => { pseudoErr.hidden = true; });
+  const field = (name, value) => ({ name, value: value || '—', inline: true });
   pre.addEventListener('submit', async ev => {
     ev.preventDefault();
+    const pseudo = pre.pseudo.value.trim().replace(/^@/, '');
     const desc = pre.desc.value.trim();
-    if (!desc) { preErr.hidden = false; pre.desc.focus(); return; }
-    const text = `📋 Pré-commande du site\nProjet : ${pre.projet.value}` +
-      (pre.budget.value.trim() ? `\nBudget : ${pre.budget.value.trim()}` : '') +
-      (pre.delai.value.trim() ? `\nDélai : ${pre.delai.value.trim()}` : '') + `\n\n${desc}`;
-    let copied = false;
-    try { await navigator.clipboard.writeText(text); copied = true; } catch (e) {
-      const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
-      try { copied = document.execCommand('copy'); } catch (e2) {} t.remove();
+    pseudoErr.hidden = !!pseudo; preErr.hidden = !!desc;
+    if (!pseudo) { pre.pseudo.focus(); return; }
+    if (!desc) { pre.desc.focus(); return; }
+    preSend.disabled = true; preOk.textContent = 'Envoi…';
+    let sent = false;
+    try {
+      const cfg = await fetch('commande.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null);
+      if (cfg && cfg.webhook) {
+        const r = await fetch(cfg.webhook, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: 'Site Atlas Studio', allowed_mentions: { parse: [] },
+            embeds: [{
+              title: '🛒 Nouvelle commande depuis le site', description: desc.slice(0, 1500), color: 0xFF7A3D,
+              fields: [field('Pseudo Discord', pseudo.slice(0, 40)), field('Type de projet', pre.projet.value),
+                       field('Budget', pre.budget.value.trim().slice(0, 50)), field('Délai souhaité', pre.delai.value.trim().slice(0, 50))],
+              footer: { text: 'atlas-site-commande' }
+            }]
+          })
+        });
+        sent = r.ok;
+      }
+    } catch (e) {}
+    preSend.disabled = false;
+    if (sent) {
+      pre.reset();
+      preOk.innerHTML = '✅ Demande envoyée ! Ton ticket s\'ouvre sur Discord dans la catégorie TICKETS. <a class="discord" href="' + DISCORD_URL + '" target="_blank" rel="noopener">Ouvrir le Discord</a>';
+    } else {
+      // plan B : on copie la demande pour la coller dans un ticket
+      const text = `Projet : ${pre.projet.value}` + (pre.budget.value.trim() ? `\nBudget : ${pre.budget.value.trim()}` : '') +
+        (pre.delai.value.trim() ? `\nDélai : ${pre.delai.value.trim()}` : '') + `\n\n${desc}`;
+      try { await navigator.clipboard.writeText(text); } catch (e) {}
+      preOk.textContent = "L'envoi n'a pas marché, ta demande est copiée : ouvre un ticket Commande sur Discord et colle-la.";
+      window.open(DISCORD_URL, '_blank', 'noopener');
     }
-    document.getElementById('pre-ok').textContent = copied
-      ? '✅ Copié ! Sur Discord : 🎫・support → Commande → colle dans « Ce que tu veux ».'
-      : 'Copie ton texte à la main, puis ouvre un ticket Commande sur Discord.';
-    window.open(DISCORD_URL, '_blank', 'noopener');
   });
 
   const icon = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
