@@ -12,8 +12,10 @@
    IDEA: une carte du ciel. Atlas porte le monde : la page est une nuit étoilée traversée par l'anneau du logo.
    PICTURE: le logo géant (A + anneau qui tourne) au centre d'un ciel étoilé, avec de grandes orbites.
    COLOUR and TYPE: bleu nuit #0F1420 dominant, crème #F5F1EA, orange #FF7A3D en accent. Poppins.
-   LAYOUT: hero centré plein écran, puis bandes pleine largeur : services, maps, tarifs, commander, équipe, avis, footer. */
-:root{color-scheme:dark;--bg:#0F1420;--bg2:#151B2B;--card:#1A2134;--line:#2A3350;--ink:#F5F1EA;--mute:#AEB4C6;--or:#FF7A3D;--or2:#FF9A66}
+   LAYOUT: hero centré plein écran, puis bandes pleine largeur : services, maps, tarifs, commander (+ formulaire), équipe, avis, FAQ, footer. */
+:root{color-scheme:dark;--bg:#0F1420;--bg2:#151B2B;--card:#1A2134;--line:#2A3350;--ink:#F5F1EA;--mute:#AEB4C6;--or:#FF7A3D;--or2:#FF9A66;--navbg:rgba(15,20,32,.85);--navbg2:rgba(15,20,32,.96)}
+:root[data-theme=light]{color-scheme:light;--bg:#F7F3EC;--bg2:#EFE8DC;--card:#FFFFFF;--line:#E0D6C6;--ink:#1A2134;--mute:#596178;--or:#E2601C;--or2:#FF7A3D;--navbg:rgba(247,243,236,.85);--navbg2:rgba(247,243,236,.97)}
+body{transition:background .3s,color .3s}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Poppins,system-ui,sans-serif;overflow-x:clip}
@@ -27,11 +29,12 @@ h2{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0 0 10px;text-wrap:bala
 :focus-visible{outline:3px solid var(--or);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
+<script>try{if(localStorage.getItem('atlas-theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
 </head>
 <body>
 
 <style>
-.nav{position:sticky;top:0;z-index:10;background:rgba(15,20,32,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{position:sticky;top:0;z-index:10;background:var(--navbg);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(5vw,16px);max-width:none}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700;letter-spacing:3px}
 .brand small{color:var(--or);font-weight:500;letter-spacing:4px;font-size:11px}
@@ -39,6 +42,10 @@ h2{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0 0 10px;text-wrap:bala
 .links a{color:var(--mute);text-decoration:none;padding:10px 12px;border-radius:10px;font-size:15px}
 .links a:hover{color:var(--ink);background:var(--card)}
 @media(max-width:760px){.links a:not(.cta){display:none}}
+.theme{display:grid;place-items:center;width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;flex-shrink:0}
+.theme:hover{border-color:var(--or)}.theme svg{width:20px;height:20px}
+.theme .sun{display:none}:root[data-theme=light] .theme .sun{display:block}:root[data-theme=light] .theme .moon{display:none}
+.links{align-items:center}
 .links .cta{background:var(--or);color:#0F1420;font-weight:600}.links .cta:hover{background:var(--or2);color:#0F1420}
 </style>
 
@@ -72,7 +79,7 @@ h2{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0 0 10px;text-wrap:bala
 .scroll-hint{position:absolute;bottom:22px;left:50%;translate:-50% 0;width:26px;height:42px;border:2px solid rgba(245,241,234,.4);border-radius:14px}
 .scroll-hint::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--or);animation:wheel 1.8s ease-in-out infinite}
 @keyframes wheel{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
-.nav{transition:background .3s,box-shadow .3s}.nav.scrolled{background:rgba(15,20,32,.96);box-shadow:0 10px 30px -15px #000}
+.nav{transition:background .3s,box-shadow .3s}.nav.scrolled{background:var(--navbg2);box-shadow:0 10px 30px -15px rgba(0,0,0,.5)}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}.hero .in>*{opacity:1}.shoot{display:none}}
 </style>
 <nav class="nav"><div class="wrap">
@@ -81,21 +88,25 @@ h2{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0 0 10px;text-wrap:bala
     <span>ATLAS <small>STUDIO</small></span>
   </a>
   <div class="links">
-    <a href="#services">Services</a><a href="#maps">Nos maps</a><a href="#tarifs">Tarifs</a><a href="#equipe">L'équipe</a>
+    <a href="#services">Services</a><a href="#maps">Nos maps</a><a href="#tarifs">Tarifs</a><a href="#equipe">L'équipe</a><a href="#faq">FAQ</a>
+    <button class="theme" id="theme" type="button" aria-label="Changer le thème clair / sombre">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
     <a class="cta discord" href="#">Rejoindre le Discord</a>
   </div>
 </div></nav>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="mark" viewBox="0 0 120 120">
-    <path d="M30 100 L60 22 L90 100" fill="none" stroke="#F5F1EA" stroke-width="12" stroke-linecap="square"/>
+    <path d="M30 100 L60 22 L90 100" fill="none" style="stroke:var(--ink)" stroke-width="12" stroke-linecap="square"/>
     <ellipse cx="60" cy="72" rx="48" ry="13" fill="none" stroke="#FF7A3D" stroke-width="5" transform="rotate(-14 60 72)"/>
     <circle cx="60" cy="22" r="7" fill="#FF7A3D"/>
   </symbol>
 </svg>
 
 <style>
-.hero{position:relative;min-height:min(92vh,860px);display:grid;place-items:center;text-align:center;overflow:hidden;
+.hero{--bg:#0F1420;--ink:#F5F1EA;--mute:#AEB4C6;--line:#2A3350;--or:#FF7A3D;color:var(--ink);position:relative;min-height:min(92vh,860px);display:grid;place-items:center;text-align:center;overflow:hidden;
   background:radial-gradient(ellipse at 50% 120%,#3A1E1A 0%,transparent 60%),var(--bg)}
 .stars{position:absolute;inset:0;width:100%;height:100%}
 .orbit{position:absolute;left:50%;top:58%;width:170vw;max-width:2200px;aspect-ratio:4/1;translate:-50% -50%;rotate:-12deg;
@@ -191,16 +202,33 @@ h2{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0 0 10px;text-wrap:bala
 .step{position:relative;padding:26px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
 .step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--or);color:#0F1420;font-weight:700;font-size:20px;margin-bottom:14px}
 .step h3{margin:0 0 6px;font-size:19px}.step p{margin:0;color:var(--mute);font-size:15px}
+.pre{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;padding:clamp(20px,3vw,32px);border-radius:24px;background:var(--card);border:1px solid var(--line)}
+.pre .full,.pre-head{grid-column:1/-1}.pre-head h3{margin:0 0 4px;font-size:21px}.pre-head p{margin:0;color:var(--mute);font-size:15px}
+.pre label{display:grid;gap:6px;font-weight:600;font-size:14px}.pre label small{color:var(--mute);font-weight:400}
+.pre input,.pre select,.pre textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px Poppins,system-ui,sans-serif}
+.pre textarea{resize:vertical}.pre input:focus,.pre select:focus,.pre textarea:focus{outline:2px solid var(--or);outline-offset:1px}
+.pre .err{color:#E0486A;font-weight:400;font-size:13px}.pre-go{display:flex;flex-wrap:wrap;align-items:center;gap:14px}.pre-go button{border:0;cursor:pointer;font:inherit;font-weight:600}
+#pre-ok{color:var(--mute);font-size:14px;font-weight:500}
 </style>
 <section class="band" id="commander"><div class="wrap">
   <h2>Comment commander</h2>
   <p class="lead">Tout se passe sur notre Discord, en privé avec l'équipe.</p>
   <div class="steps">
     <div class="step"><h3>Rejoins le Discord</h3><p>Accepte le règlement pour débloquer le serveur.</p></div>
-    <div class="step"><h3>Ouvre un ticket Commande</h3><p>Dans le salon support, explique ton projet, ton délai et ton budget.</p></div>
+    <div class="step"><h3>Ouvre un ticket Commande</h3><p>Dans le salon support, clique sur Commande : un petit formulaire s'ouvre pour ton projet, ton délai et ton budget.</p></div>
     <div class="step"><h3>Reçois ton devis</h3><p>On te propose un prix et un délai. Tu acceptes directement dans le ticket.</p></div>
     <div class="step"><h3>On crée, tu testes</h3><p>On te tient au courant, puis on te livre ta map ou ton système.</p></div>
   </div>
+  <form class="pre" id="pre" novalidate>
+    <div class="pre-head"><h3>Prépare ta commande ici</h3><p>Remplis ce formulaire, on le copie pour toi. Sur Discord, ouvre un ticket <b>Commande</b> et colle-le (Ctrl+V) dans « Ce que tu veux ».</p></div>
+    <label><span>Type de projet</span>
+      <select name="projet"><option>Map RP</option><option>Système Verse</option><option>UI / HUD</option><option>Correction de bug</option><option>Autre</option></select></label>
+    <label><span>Budget <small>(facultatif)</small></span><input name="budget" placeholder="50 €" maxlength="50"></label>
+    <label><span>Délai souhaité <small>(facultatif)</small></span><input name="delai" placeholder="Dans 2 semaines" maxlength="50"></label>
+    <label class="full"><span>Ce que tu veux</span><textarea name="desc" rows="5" maxlength="1500" placeholder="Un téléphone RP avec banque, messages et GPS pour ma map Sunset City…"></textarea>
+      <span class="err" id="pre-err" hidden>Décris ton projet en quelques mots.</span></label>
+    <div class="full pre-go"><button class="btn main" type="submit">Copier et aller sur Discord</button><span id="pre-ok" role="status"></span></div>
+  </form>
 </div></section>
 
 <style>
@@ -253,6 +281,29 @@ h2{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0 0 10px;text-wrap:bala
 </div></section>
 
 <style>
+.faq{display:grid;gap:12px;max-width:860px}
+.faq details{border-radius:16px;background:var(--card);border:1px solid var(--line);transition:border-color .25s}
+.faq details[open]{border-color:rgba(255,122,61,.55)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;font-weight:600}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--or);font-size:24px;line-height:1;transition:transform .25s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{margin:0;padding:0 22px 20px;color:var(--mute)}
+</style>
+<section class="band" id="faq" style="background:var(--bg2)"><div class="wrap">
+  <h2>Questions fréquentes</h2>
+  <p class="lead">Tu ne trouves pas ta réponse ? Pose ta question sur le Discord.</p>
+  <div class="faq">
+    <details><summary>Combien de temps prend une commande ?</summary><p>Ça dépend du projet : quelques jours pour un système simple, plusieurs semaines pour une map RP complète. Le délai est toujours annoncé dans le devis, avant de commencer.</p></details>
+    <details><summary>Comment je paie ?</summary><p>Par PayPal, PixPay ou Apple Pay. Tu paies un acompte de 50 % au début, et le reste à la livraison.</p></details>
+    <details><summary>Est-ce que ça marche sur ma map ?</summary><p>Oui, si ta map est sur UEFN. On t'envoie les fichiers à ajouter à ton projet et on t'explique comment les installer. On peut aussi travailler directement sur ton projet si tu nous y invites.</p></details>
+    <details><summary>Et si je veux changer quelque chose après la livraison ?</summary><p>2 modifications sont offertes après la livraison. Au-delà, on te fait un petit devis.</p></details>
+    <details><summary>Je n'ai pas de budget précis, je peux quand même demander ?</summary><p>Bien sûr. Ouvre un ticket Commande et explique ton idée, on te dira ce qui est possible et à quel prix.</p></details>
+    <details><summary>Vous faites aussi des maps qui ne sont pas RP ?</summary><p>On est spécialisés dans le RP, mais on peut regarder ton projet. Demande sur le Discord.</p></details>
+  </div>
+</div></section>
+
+<style>
 footer{border-top:1px solid var(--line);padding:36px max(5vw,16px);color:var(--mute);font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center}
 footer p{margin:0}
@@ -270,6 +321,35 @@ footer p{margin:0}
 
   for (const a of document.querySelectorAll('a.discord')) { a.href = DISCORD_URL; a.target = "_blank"; a.rel = "noopener"; }
   document.getElementById('year').textContent = new Date().getFullYear();
+
+  // thème clair / sombre (retenu sur l'appareil)
+  document.getElementById('theme').addEventListener('click', () => {
+    const light = document.documentElement.dataset.theme !== 'light';
+    if (light) document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme;
+    try { localStorage.setItem('atlas-theme', light ? 'light' : 'dark'); } catch (e) {}
+  });
+
+  // pré-commande : copie le texte puis ouvre Discord
+  const pre = document.getElementById('pre');
+  const preErr = document.getElementById('pre-err');
+  pre.desc.addEventListener('input', () => { preErr.hidden = true; });
+  pre.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const desc = pre.desc.value.trim();
+    if (!desc) { preErr.hidden = false; pre.desc.focus(); return; }
+    const text = `📋 Pré-commande du site\nProjet : ${pre.projet.value}` +
+      (pre.budget.value.trim() ? `\nBudget : ${pre.budget.value.trim()}` : '') +
+      (pre.delai.value.trim() ? `\nDélai : ${pre.delai.value.trim()}` : '') + `\n\n${desc}`;
+    let copied = false;
+    try { await navigator.clipboard.writeText(text); copied = true; } catch (e) {
+      const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+      try { copied = document.execCommand('copy'); } catch (e2) {} t.remove();
+    }
+    document.getElementById('pre-ok').textContent = copied
+      ? '✅ Copié ! Sur Discord : 🎫・support → Commande → colle dans « Ce que tu veux ».'
+      : 'Copie ton texte à la main, puis ouvre un ticket Commande sur Discord.';
+    window.open(DISCORD_URL, '_blank', 'noopener');
+  });
 
   const icon = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
   const services = [
@@ -421,7 +501,7 @@ footer p{margin:0}
   window.addReveal = (root = document) => {
     const groups = root.querySelectorAll('.grid, .maps, .prices, .steps, .team, .infos, .avis-grid');
     for (const g of groups) [...g.children].forEach((c, i) => c.style.setProperty('--d', `${Math.min(i, 6) * .08}s`));
-    for (const el of root.querySelectorAll('.band h2, .band .lead, .card, .map, .price, .step, .member, .reviews, .infos span, .avis, .score')) {
+    for (const el of root.querySelectorAll('.band h2, .band .lead, .card, .map, .price, .step, .member, .reviews, .infos span, .avis, .score, .pre, .faq details')) {
       if (!el.classList.contains('reveal')) { el.classList.add('reveal'); revealObs.observe(el); }
     }
   };
