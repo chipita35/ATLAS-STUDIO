@@ -284,16 +284,16 @@ footer p{margin:0}
     `<div class="card"><div class="ico">${icon(p)}</div><h3>${t}</h3><p>${d}</p></div>`).join('');
 
   const prices = [
-    ['Correction de bug', 'Un souci sur ta map ou un device', '2 €'],
-    ['Système Verse simple', 'Mécanique, téléporteur, minuteur…', '7 €'],
-    ['UI / HUD personnalisé', 'HUD, menus, carte d\'identité, écrans', '17 €'],
-    ['Système avancé', 'Téléphone, économie, sauvegarde, panel admin…', '35 €'],
-    ['Petite map RP', 'Un quartier, un lieu, une zone RP', '45 €'],
-    ['Map RP moyenne', 'Une petite ville RP avec ses lieux principaux', '90 €'],
-    ['Grosse map RP', 'Une ville complète avec ses systèmes', 'Sur devis', 'dès 100 €'],
+    ['Correction de bug', 'Un souci sur ta map ou un device', 'Gratuit', ' '],
+    ['Système Verse simple', 'Mécanique, téléporteur, minuteur…', '5 €'],
+    ['UI / HUD personnalisé', 'HUD, menus, carte d\'identité, écrans', '20 €'],
+    ['Système avancé', 'Téléphone, tickets en jeu, panel admin…', '20 à 50 €', 'selon le système'],
+    ['Petite map RP', 'Un quartier, un lieu, une zone RP', '50 €'],
+    ['Map RP moyenne', 'Une petite ville RP avec ses lieux principaux', '75 €'],
+    ['Grosse map RP', 'Une ville complète avec ses systèmes', '100 €'],
   ];
   document.getElementById('prices').innerHTML = prices.map(([t, d, a, n]) =>
-    `<div class="price"><div><b>${t}</b><span>${d}</span></div><div class="amt">${n ? a : '<small>à partir de</small>' + a}${n ? `<small>${n}</small>` : ''}</div></div>`).join('');
+    `<div class="price"><div><b>${t}</b><span>${d}</span></div><div class="amt">${n ? a : '<small>à partir de</small>' + a}${n && n.trim() ? `<small>${n}</small>` : ''}</div></div>`).join('');
 
   // équipe : equipe.json est mis à jour automatiquement par le bot Discord
   const team = document.getElementById('team');
