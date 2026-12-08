@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page introuvable · MapLab</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Exo+2:ital,wght@1,900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 120%,#3A1A0E 0%,transparent 60%),#0B0B0D;color:#F5F3EF;font:16px/1.6 Poppins,system-ui,sans-serif;overflow:hidden}
+.in{padding:24px;position:relative}
+.mascot{width:190px;height:190px;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px) rotate(4deg)}}
+.q{animation:q 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes q{50%{transform:rotate(14deg) translateY(-4px)}}
+.pupil{animation:look 2.4s steps(1) infinite}
+@keyframes look{0%{transform:translate(-3px,0)}50%{transform:translate(3px,0)}}
+h1{font:italic 900 clamp(64px,14vw,120px)/1 'Exo 2',sans-serif;margin:10px 0 0}h1 b{color:#FF6A1F}
+p{color:#A6A6B0;max-width:420px;margin:10px auto 28px}
+a{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:999px;background:#FF6A1F;color:#0F1420;font-weight:700;text-decoration:none}
+a:hover{background:#FFC15A}
+.orbit{position:fixed;left:50%;top:60%;width:170vw;aspect-ratio:4/1;translate:-50% -50%;rotate:-12deg;border:3px solid rgba(255,106,31,.3);border-radius:50%}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="orbit"></div>
+<div class="in">
+  <svg class="mascot" viewBox="0 0 128 128" role="img" aria-label="La mascotte MapLab, perdue">
+    <path d="M64 16 C97 16 114 40 114 70 C114 100 93 116 64 116 C35 116 14 100 14 70 C14 40 31 16 64 16Z" fill="#E0541A"/>
+    <clipPath id="c"><path d="M64 16 C97 16 114 40 114 70 C114 100 93 116 64 116 C35 116 14 100 14 70 C14 40 31 16 64 16Z"/></clipPath>
+    <g clip-path="url(#c)"><ellipse cx="54" cy="60" rx="52" ry="50" fill="#FF7A2F"/></g>
+    <ellipse cx="38" cy="36" rx="11" ry="6" fill="#FFB580" transform="rotate(-35 38 36)"/>
+    <path d="M64 16 C97 16 114 40 114 70 C114 100 93 116 64 116 C35 116 14 100 14 70 C14 40 31 16 64 16Z" fill="none" stroke="#1B1B1F" stroke-width="5"/>
+    <circle cx="46" cy="60" r="11" fill="#fff" stroke="#1B1B1F" stroke-width="4"/><circle class="pupil" cx="46" cy="60" r="4.5" fill="#1B1B1F"/>
+    <circle cx="82" cy="60" r="11" fill="#fff" stroke="#1B1B1F" stroke-width="4"/><circle class="pupil" cx="82" cy="60" r="4.5" fill="#1B1B1F"/>
+    <path d="M52 92 Q64 84 76 92" stroke="#1B1B1F" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <text class="q" x="96" y="34" font-family="Arial Black,Arial" font-weight="900" font-size="36" fill="#FFD84A" stroke="#1B1B1F" stroke-width="4" paint-order="stroke">?</text>
+  </svg>
+  <h1>4<b>0</b>4</h1>
+  <p id="t">Oups, cette page s'est perdue en orbite. Elle n'existe pas ou a été déplacée.</p>
+  <a href="./" id="b">Retour à l'accueil</a>
+</div>
+<script>
+if (!navigator.language.startsWith('fr')) {
+  document.documentElement.lang = 'en';
+  document.getElementById('t').textContent = "Oops, this page got lost in orbit. It doesn't exist or has moved.";
+  document.getElementById('b').textContent = 'Back to home';
+}
+// sur GitHub Pages, le site est dans /MAPLAB/ : on renvoie vers la bonne accueil
+const base = location.pathname.split('/').filter(Boolean)[0];
+if (base && location.hostname.endsWith('github.io')) document.getElementById('b').href = '/' + base + '/';
+</script>
+</body>
+</html>

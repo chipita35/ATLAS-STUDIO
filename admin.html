@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel admin · MapLab</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Exo+2:ital,wght@1,900&display=swap" rel="stylesheet">
+<style>
+/* Panel admin MapLab : réservé aux fondateurs.
+   Il modifie les fichiers du site (tarifs.json, projets.json) directement sur GitHub,
+   avec une clé GitHub que TU tapes. La clé n'est jamais dans le code du site. */
+:root{color-scheme:dark;--bg:#0B0B0D;--bg2:#111114;--card:#18181C;--line:#28282F;--ink:#F5F3EF;--mute:#A6A6B0;--or:#FF6A1F;--ok:#3DDC97;--ko:#E0486A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Poppins,system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(4vw,16px);border-bottom:1px solid var(--line);background:var(--bg2);position:sticky;top:0;z-index:5}
+.wm{font:italic 900 24px 'Exo 2',sans-serif}.wm b{color:var(--or)}.wm small{font:600 12px Poppins;color:var(--mute);margin-left:10px;letter-spacing:2px;font-style:normal}
+main{max-width:1000px;margin:0 auto;padding:28px max(4vw,16px) 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px}
+h2{margin:0 0 6px;font-size:20px}p.m{color:var(--mute);margin:0 0 16px;font-size:14px}
+input,select,textarea{width:100%;padding:11px 13px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:14px Poppins,sans-serif}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--or);outline-offset:1px}
+label{display:grid;gap:5px;font-weight:600;font-size:13px}
+button{min-height:42px;padding:0 18px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Poppins,sans-serif;cursor:pointer}
+button:hover{border-color:var(--or)}button.main{background:var(--or);border-color:var(--or);color:#0F1420}button.main:hover{background:#FFC15A}
+button.del{color:var(--ko);min-height:36px;padding:0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1 1 160px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}.tabs button[aria-selected=true]{background:var(--or);color:#0F1420;border-color:var(--or)}
+.t-row{display:grid;grid-template-columns:1.2fr 1.6fr 90px 120px 110px 44px;gap:8px;align-items:center;margin-bottom:8px}
+.t-row.en{grid-template-columns:1.2fr 1.6fr;margin:-4px 0 14px}
+.t-row .ck{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}.t-row .ck input{width:18px;height:18px;accent-color:var(--or)}
+@media(max-width:760px){.t-row{grid-template-columns:1fr 1fr}.t-row.en{grid-template-columns:1fr}}
+.msg{font-size:14px;margin-left:10px}.ok{color:var(--ok)}.ko{color:var(--ko)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{padding:16px;border-radius:14px;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--or)}.kpi b{display:block;font-size:30px}.kpi span{color:var(--mute);font-size:13px}
+.links{display:flex;flex-wrap:wrap;gap:8px}.links a{padding:10px 14px;border-radius:11px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}.links a:hover{border-color:var(--or)}
+.warn{padding:12px 14px;border-radius:12px;background:rgba(255,106,31,.08);border:1px solid rgba(255,106,31,.3);font-size:13px;color:#F2D3C2}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wm">Map<b>Lab</b><small>PANEL ADMIN</small></div><button id="logout" hidden>Se déconnecter</button></header>
+<main>
+
+<section class="card" id="login">
+  <h2>🔐 Connexion</h2>
+  <p class="m">Ce panel est réservé aux fondateurs. Il te faut une <b>clé GitHub</b> qui a le droit de modifier le dépôt du site.</p>
+  <div class="row">
+    <label>Clé GitHub (token)<input id="tok" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+    <label>Dépôt<input id="repo" value="chipita35/MAPLAB"></label>
+  </div>
+  <p style="margin:12px 0"><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="remember" style="width:18px;height:18px;accent-color:var(--or)"> Se souvenir sur cet appareil (seulement sur TON PC / téléphone)</label></p>
+  <button class="main" id="go">Se connecter</button><span class="msg" id="login-msg"></span>
+  <details style="margin-top:16px"><summary style="cursor:pointer;color:var(--or)">Comment créer la clé ?</summary>
+    <ol style="color:var(--mute);font-size:14px">
+      <li>Sur GitHub : ta photo → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+      <li>Nom : « Panel MapLab ». Expiration : 90 jours.</li>
+      <li><b>Repository access</b> : <i>Only select repositories</i> → choisis <b>MAPLAB</b>.</li>
+      <li><b>Permissions</b> → <b>Contents</b> : <i>Read and write</i>. Rien d'autre.</li>
+      <li>Génère, copie la clé et colle-la ici. Ne la donne jamais à personne.</li>
+    </ol></details>
+</section>
+
+<div id="app" hidden>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="dash" aria-selected="true">📊 Tableau de bord</button>
+    <button role="tab" data-tab="tarifs" aria-selected="false">💶 Tarifs</button>
+    <button role="tab" data-tab="projets" aria-selected="false">🏙️ Projets</button>
+  </div>
+
+  <section class="card" data-panel="dash">
+    <h2>📊 Tableau de bord</h2>
+    <p class="m">Les chiffres envoyés par le bot (mis à jour toutes les heures).</p>
+    <div class="kpis" id="kpis"></div>
+    <h2 style="margin-top:22px">🔗 Liens rapides</h2>
+    <div class="links" id="links"></div>
+    <p class="warn" style="margin-top:18px">Les codes promo se gèrent sur Discord avec <b>/promo-creer</b>, <b>/promo-supprimer</b> et <b>/promo-liste</b> : comme ça, ils ne sont jamais lisibles sur le site.</p>
+  </section>
+
+  <section class="card" data-panel="tarifs" hidden>
+    <h2>💶 Tarifs du site</h2>
+    <p class="m">Nom, description, prix (pour le simulateur), texte affiché (ex : « 20 à 50 € »), « à partir de ». La ligne en dessous = version anglaise (facultatif).</p>
+    <div id="t-list"></div>
+    <div class="row" style="margin-top:12px"><button id="t-add">+ Ajouter un tarif</button><button id="t-reset">Remettre les tarifs de base</button></div>
+    <div style="margin-top:18px"><button class="main" id="t-save">💾 Enregistrer sur le site</button><span class="msg" id="t-msg"></span></div>
+  </section>
+
+  <section class="card" data-panel="projets" hidden>
+    <h2>🏙️ Projets du moment</h2>
+    <p class="m">Affichés dans « Nos projets du moment ». Laisse vide pour cacher la section.</p>
+    <div id="p-list"></div>
+    <div class="row" style="margin-top:12px"><input id="p-new" placeholder="Nom du serveur RP"><button id="p-add">+ Ajouter</button></div>
+    <div style="margin-top:18px"><button class="main" id="p-save">💾 Enregistrer sur le site</button><span class="msg" id="p-msg"></span></div>
+  </section>
+</div>
+</main>
+
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  let TOKEN = '', REPO = '';
+  const DEFAULT_TARIFS = [
+    { nom: 'Correction de bug', desc: 'Un souci sur ta map ou un device', prix: 0, texte: 'Gratuit', apartir: false, nom_en: 'Bug fix', desc_en: 'An issue on your map or a device' },
+    { nom: 'Système Verse simple', desc: 'Mécanique, téléporteur, minuteur…', prix: 5, texte: '5 €', apartir: true, nom_en: 'Simple Verse system', desc_en: 'Mechanic, teleporter, timer…' },
+    { nom: 'UI / HUD personnalisé', desc: "HUD, menus, carte d'identité, écrans", prix: 20, texte: '20 €', apartir: true, nom_en: 'Custom UI / HUD', desc_en: 'HUD, menus, ID card, screens' },
+    { nom: 'Système avancé', desc: 'Téléphone, tickets en jeu, panel admin…', prix: 20, texte: '20 à 50 €', apartir: true, nom_en: 'Advanced system', desc_en: 'Phone, in-game tickets, admin panel…' },
+    { nom: 'Petite map RP', desc: 'Un quartier, un lieu, une zone RP', prix: 50, texte: '50 €', apartir: true, nom_en: 'Small RP map', desc_en: 'A district, a place, an RP zone' },
+    { nom: 'Map RP moyenne', desc: 'Une petite ville RP avec ses lieux principaux', prix: 75, texte: '75 €', apartir: true, nom_en: 'Medium RP map', desc_en: 'A small RP town with its main places' },
+    { nom: 'Grosse map RP', desc: 'Une ville complète avec ses systèmes', prix: 100, texte: '100 €', apartir: true, nom_en: 'Big RP map', desc_en: 'A full city with its systems' },
+  ];
+  let tarifs = [], projets = [];
+
+  // ---------- GitHub ----------
+  const api = (path) => `https://api.github.com/repos/${REPO}/contents/${path}`;
+  const headers = () => ({ Authorization: `Bearer ${TOKEN}`, Accept: 'application/vnd.github+json' });
+  const b64 = (str) => btoa(String.fromCharCode(...new TextEncoder().encode(str)));
+  const unb64 = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, '')), c => c.charCodeAt(0)));
+  async function readJson(path) {
+    const r = await fetch(api(path) + `?t=${Date.now()}`, { headers: headers() });
+    if (r.status === 404) return { data: null, sha: null };
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    return { data: JSON.parse(unb64(j.content)), sha: j.sha };
+  }
+  async function writeJson(path, data, message) {
+    const { sha } = await readJson(path);
+    const body = { message, content: b64(JSON.stringify(data, null, 2)) };
+    if (sha) body.sha = sha;
+    const r = await fetch(api(path), { method: 'PUT', headers: headers(), body: JSON.stringify(body) });
+    if (!r.ok) throw new Error(r.status);
+  }
+  const say = (el, txt, ok) => { el.textContent = txt; el.className = 'msg ' + (ok ? 'ok' : 'ko'); };
+
+  // ---------- connexion ----------
+  async function login(tok, repo, remember) {
+    TOKEN = tok.trim(); REPO = repo.trim();
+    const r = await fetch(`https://api.github.com/repos/${REPO}`, { headers: headers() });
+    if (!r.ok) throw new Error(r.status === 401 ? 'Clé refusée' : r.status === 404 ? 'Dépôt introuvable (ou la clé n\'y a pas accès)' : 'Erreur ' + r.status);
+    const j = await r.json();
+    if (!j.permissions || !j.permissions.push) throw new Error("La clé n'a pas le droit d'écrire sur ce dépôt");
+    try { if (remember) localStorage.setItem('maplab-admin', JSON.stringify({ tok: TOKEN, repo: REPO })); } catch (e) {}
+    $('login').hidden = true; $('app').hidden = false; $('logout').hidden = false;
+    await loadAll();
+  }
+  $('go').addEventListener('click', async () => {
+    say($('login-msg'), 'Connexion…', true);
+    try { await login($('tok').value, $('repo').value, $('remember').checked); }
+    catch (e) { say($('login-msg'), '❌ ' + e.message, false); }
+  });
+  $('logout').addEventListener('click', () => { try { localStorage.removeItem('maplab-admin'); } catch (e) {} location.reload(); });
+  try {
+    const saved = JSON.parse(localStorage.getItem('maplab-admin') || 'null');
+    if (saved) login(saved.tok, saved.repo, true).catch(() => { $('tok').value = ''; });
+  } catch (e) {}
+
+  // ---------- onglets ----------
+  for (const b of document.querySelectorAll('[data-tab]')) b.addEventListener('click', () => {
+    for (const x of document.querySelectorAll('[data-tab]')) x.setAttribute('aria-selected', x === b);
+    for (const p of document.querySelectorAll('[data-panel]')) p.hidden = p.dataset.panel !== b.dataset.tab;
+  });
+
+  // ---------- chargement ----------
+  async function loadAll() {
+    const [st, av, mp, ta, pr] = await Promise.all(['stats.json', 'avis.json', 'maps.json', 'tarifs.json', 'projets.json']
+      .map(f => readJson(f).catch(() => ({ data: null }))));
+    const s = st.data || {}, avis = (av.data && av.data.avis) || [], maps = (mp.data && mp.data.maps) || [];
+    const note = avis.length ? (avis.reduce((t, a) => t + (a.note || 0), 0) / avis.length).toFixed(1).replace('.', ',') : '–';
+    $('kpis').innerHTML = [[s.membres ?? '–', 'membres Discord'], [s.livrees ?? 0, 'commandes livrées'], [s.clients ?? 0, 'clients'],
+      [avis.length, 'avis'], [note, 'note moyenne'], [maps.length, 'maps sur le site']]
+      .map(([v, l]) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+    const owner = REPO.split('/')[0], name = REPO.split('/')[1];
+    const site = `https://${owner.toLowerCase()}.github.io/${name}/`;
+    $('links').innerHTML = [[site, '🌐 Voir le site'], [`https://github.com/${REPO}`, '📁 Dépôt GitHub'],
+      ['https://bot-hosting.net/panel/', '🤖 Bot-Hosting'], [`https://github.com/${REPO}/settings/pages`, '⚙️ Réglages GitHub Pages']]
+      .map(([u, t]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('');
+    tarifs = (ta.data && Array.isArray(ta.data.tarifs) && ta.data.tarifs.length) ? ta.data.tarifs : structuredClone(DEFAULT_TARIFS);
+    projets = (pr.data && Array.isArray(pr.data.projets)) ? pr.data.projets : ['Sunset City RP', 'Paradise RP'];
+    drawTarifs(); drawProjets();
+  }
+
+  // ---------- tarifs ----------
+  const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  function drawTarifs() {
+    $('t-list').innerHTML = tarifs.map((t, i) => `
+      <div class="t-row" data-i="${i}">
+        <input data-k="nom" value="${esc(t.nom)}" placeholder="Nom">
+        <input data-k="desc" value="${esc(t.desc)}" placeholder="Description">
+        <input data-k="prix" type="number" min="0" step="1" value="${esc(t.prix)}" placeholder="Prix">
+        <input data-k="texte" value="${esc(t.texte)}" placeholder="Texte affiché">
+        <label class="ck"><input type="checkbox" data-k="apartir" ${t.apartir !== false ? 'checked' : ''}> à partir de</label>
+        <button class="del" title="Supprimer" data-del="${i}">✕</button>
+      </div>
+      <div class="t-row en" data-i="${i}">
+        <input data-k="nom_en" value="${esc(t.nom_en)}" placeholder="Name (English)">
+        <input data-k="desc_en" value="${esc(t.desc_en)}" placeholder="Description (English)">
+      </div>`).join('');
+  }
+  $('t-list').addEventListener('input', (e) => {
+    const row = e.target.closest('[data-i]'); if (!row) return;
+    const t = tarifs[+row.dataset.i], k = e.target.dataset.k;
+    t[k] = e.target.type === 'checkbox' ? e.target.checked : k === 'prix' ? Number(e.target.value) : e.target.value;
+  });
+  $('t-list').addEventListener('click', (e) => {
+    if (e.target.dataset.del !== undefined) { tarifs.splice(+e.target.dataset.del, 1); drawTarifs(); }
+  });
+  $('t-add').addEventListener('click', () => { tarifs.push({ nom: '', desc: '', prix: 0, texte: '', apartir: true }); drawTarifs(); });
+  $('t-reset').addEventListener('click', () => { tarifs = structuredClone(DEFAULT_TARIFS); drawTarifs(); });
+  $('t-save').addEventListener('click', async () => {
+    const clean = tarifs.filter(t => t.nom.trim()).map(t => ({ ...t, texte: t.texte.trim() || (t.prix ? `${t.prix} €` : 'Gratuit') }));
+    say($('t-msg'), 'Enregistrement…', true);
+    try { await writeJson('tarifs.json', { tarifs: clean }, 'Tarifs modifiés depuis le panel'); say($('t-msg'), '✅ Enregistré ! Le site change d\'ici 1 à 2 minutes.', true); }
+    catch (e) { say($('t-msg'), '❌ Erreur ' + e.message, false); }
+  });
+
+  // ---------- projets ----------
+  function drawProjets() {
+    $('p-list').innerHTML = projets.map((p, i) => `<div class="row" style="margin-bottom:8px"><input data-p="${i}" value="${esc(p)}"><button class="del" data-pdel="${i}" style="flex:0 0 auto">✕</button></div>`).join('')
+      || '<p class="m">Aucun projet : la section sera cachée.</p>';
+  }
+  $('p-list').addEventListener('input', (e) => { if (e.target.dataset.p !== undefined) projets[+e.target.dataset.p] = e.target.value; });
+  $('p-list').addEventListener('click', (e) => { if (e.target.dataset.pdel !== undefined) { projets.splice(+e.target.dataset.pdel, 1); drawProjets(); } });
+  $('p-add').addEventListener('click', () => { const v = $('p-new').value.trim(); if (v) { projets.push(v); $('p-new').value = ''; drawProjets(); } });
+  $('p-save').addEventListener('click', async () => {
+    say($('p-msg'), 'Enregistrement…', true);
+    try { await writeJson('projets.json', { projets: projets.map(p => p.trim()).filter(Boolean) }, 'Projets modifiés depuis le panel'); say($('p-msg'), '✅ Enregistré ! Le site change d\'ici 1 à 2 minutes.', true); }
+    catch (e) { say($('p-msg'), '❌ Erreur ' + e.message, false); }
+  });
+}
+</script>
+</body>
+</html>
