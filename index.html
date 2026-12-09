@@ -457,6 +457,52 @@ footer .opts button:hover{border-color:var(--or);color:var(--ink)}
   </div>
 </div></section>
 
+<style>
+/* ---------- Assistant MapLab (pas une IA : il cherche la réponse dans une liste) ---------- */
+#ml-bot-btn{position:fixed;right:18px;bottom:18px;z-index:30;width:62px;height:62px;border-radius:50%;border:0;padding:0;background:var(--card);box-shadow:0 12px 30px -10px rgba(0,0,0,.6),0 0 0 2px var(--or);cursor:pointer;transition:transform .2s}
+#ml-bot-btn:hover{transform:scale(1.07) rotate(-4deg)}#ml-bot-btn svg{width:100%;height:100%}
+#ml-bot-btn .dot{position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#3DDC97;border:2px solid var(--bg)}
+#totop{bottom:92px}
+#ml-bot{position:fixed;right:18px;bottom:92px;z-index:31;width:min(370px,calc(100vw - 24px));height:min(540px,calc(100vh - 120px));display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--bg2);border:1px solid var(--line);box-shadow:0 30px 60px -20px rgba(0,0,0,.7);transform-origin:bottom right;transition:opacity .2s,transform .2s}
+#ml-bot[hidden]{display:flex;opacity:0;transform:scale(.9) translateY(10px);pointer-events:none;visibility:hidden}
+.mb-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.mb-head svg{width:40px;height:40px;flex-shrink:0}.mb-head b{display:block;font-size:15px}.mb-head small{color:#3DDC97;font-size:12px}
+.mb-head button{margin-left:auto;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:18px;cursor:pointer}
+.mb-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.mb-m{max-width:85%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.45;white-space:pre-line;animation:mbin .25s ease}
+@keyframes mbin{from{opacity:0;transform:translateY(6px)}}
+.mb-m.bot{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px;align-self:flex-start}
+.mb-m.me{background:var(--or);color:#0F1420;border-bottom-right-radius:5px;align-self:flex-end;font-weight:500}
+.mb-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mb-acts a,.mb-acts button,.mb-chips button{padding:7px 11px;border-radius:999px;border:1px solid var(--or);background:transparent;color:var(--or);font:600 12.5px Poppins,sans-serif;text-decoration:none;cursor:pointer}
+.mb-acts a:hover,.mb-acts button:hover,.mb-chips button:hover{background:var(--or);color:#0F1420}
+.mb-chips{display:flex;flex-wrap:wrap;gap:6px}
+.mb-typing{display:flex;gap:4px;padding:12px 14px}.mb-typing i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:mbt 1s infinite}
+.mb-typing i:nth-child(2){animation-delay:.15s}.mb-typing i:nth-child(3){animation-delay:.3s}
+@keyframes mbt{50%{transform:translateY(-5px);opacity:.4}}
+.mb-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--card)}
+.mb-form input{flex:1;padding:11px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:14px Poppins,sans-serif}
+.mb-form button{width:44px;border-radius:50%;border:0;background:var(--or);color:#0F1420;font-size:18px;cursor:pointer}
+.mb-note{font-size:11px;color:var(--mute);text-align:center;padding:0 10px 8px;background:var(--card)}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mascot" viewBox="0 0 128 128">
+  <circle cx="64" cy="64" r="64" fill="#18181C"/>
+  <path d="M64 22 C94 22 110 44 110 70 C110 98 91 112 64 112 C37 112 18 98 18 70 C18 44 34 22 64 22Z" fill="#E0541A"/>
+  <path d="M64 22 C94 22 110 44 110 70 C110 84 104 94 96 100 C70 104 30 88 22 56 C28 36 44 22 64 22Z" fill="#FF7A2F"/>
+  <ellipse cx="42" cy="42" rx="10" ry="5.5" fill="#FFB580" transform="rotate(-35 42 42)"/>
+  <path d="M64 22 C94 22 110 44 110 70 C110 98 91 112 64 112 C37 112 18 98 18 70 C18 44 34 22 64 22Z" fill="none" stroke="#1B1B1F" stroke-width="5"/>
+  <path d="M43 64 Q49 55 55 64 M73 64 Q79 55 85 64" stroke="#1B1B1F" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M50 78 Q64 96 78 78 Z" fill="#4A1212" stroke="#1B1B1F" stroke-width="4" stroke-linejoin="round"/>
+  <ellipse cx="38" cy="77" rx="6" ry="3.5" fill="#FF4F5E" opacity=".55"/><ellipse cx="90" cy="77" rx="6" ry="3.5" fill="#FF4F5E" opacity=".55"/>
+</symbol></svg>
+<button id="ml-bot-btn" type="button" aria-label="Ouvrir l'assistant MapLab" aria-expanded="false" aria-controls="ml-bot"><svg><use href="#mascot"/></svg><span class="dot"></span></button>
+<div id="ml-bot" role="dialog" aria-label="Assistant MapLab" hidden>
+  <div class="mb-head"><svg><use href="#mascot"/></svg><div><b data-en="MapLab assistant">Assistant MapLab</b><small data-en="● Replies instantly">● Répond tout de suite</small></div><button type="button" id="mb-close" aria-label="Fermer">✕</button></div>
+  <div class="mb-msgs" id="mb-msgs" aria-live="polite"></div>
+  <form class="mb-form" id="mb-form"><input id="mb-in" maxlength="200" autocomplete="off" placeholder="Pose ta question…" data-en-ph="Ask your question…"><button type="submit" aria-label="Envoyer">➤</button></form>
+  <div class="mb-note" data-en="Automatic assistant. For anything else, the team is on Discord.">Assistant automatique. Pour le reste, l'équipe est sur Discord.</div>
+</div>
+
 <button id="totop" type="button" aria-label="Revenir en haut">↑</button>
 
 <style>
@@ -912,6 +958,151 @@ footer p{margin:0}
   addReveal();
   new MutationObserver(() => addReveal(team)).observe(team, { childList: true });
 
+  // ================== ASSISTANT MAPLAB ==================
+  // Ce n'est pas une IA : il repère les mots de la question et choisit une réponse dans la liste ci-dessous.
+  // >>> Pour ajouter une réponse : copie un bloc { mots, fr, en, actions } et change-le.
+  // actions possibles : 'sim' (simulateur), 'commande' (formulaire), 'bug', 'discord', 'tarifs', 'faq', 'equipe', 'maps'
+  const REPONSES = [
+    { mots: ['bonjour', 'salut', 'slt', 'yo', 'coucou', 'hello', 'hi', 'hey', 'wesh', 'bonsoir'],
+      fr: 'Salut ! 👋 Je suis l\'assistant MapLab. Pose-moi ta question sur nos maps, nos prix ou comment commander !',
+      en: 'Hi! 👋 I\'m the MapLab assistant. Ask me about our maps, prices or how to order!' },
+    { poids: 3, mots: ['prix', 'combien', 'tarif', 'cout', 'coute', 'cher', 'euro', 'price', 'cost', 'how much', 'budget', 'payer combien'],
+      fr: 'Nos prix de départ :\n• Correction de bug : gratuit\n• Système Verse simple : 5 €\n• UI / HUD : 20 €\n• Système avancé : 20 à 50 €\n• Map RP : 50 € (petite), 75 € (moyenne), 100 € (grosse)\nLe prix exact est donné dans le devis.',
+      en: 'Our starting prices:\n• Bug fix: free\n• Simple Verse system: €5\n• UI / HUD: €20\n• Advanced system: €20–50\n• RP map: €50 (small), €75 (medium), €100 (big)\nThe exact price is in the quote.', actions: ['sim', 'tarifs'] },
+    { mots: ['map', 'carte', 'ville', 'city', 'map rp', 'serveur rp'],
+      fr: 'On crée des maps RP complètes sur UEFN : commissariat, hôpital, commerces, quartiers… Petite map à partir de 50 €, moyenne 75 €, grosse 100 €. On peut aussi faire d\'autres types de maps, demande-nous !',
+      en: 'We build full RP maps on UEFN: police station, hospital, shops, districts… Small map from €50, medium €75, big €100. We can do other kinds of maps too, just ask!', actions: ['sim', 'commande'] },
+    { mots: ['telephone', 'tel', 'phone', 'portable', 'smartphone'],
+      fr: 'Oui ! 📱 Un vrai téléphone RP en jeu : messages, banque, GPS, appels aux métiers… C\'est un système avancé (20 à 50 € selon les applis).',
+      en: 'Yes! 📱 A real in-game RP phone: messages, bank, GPS, calling jobs… It\'s an advanced system (€20–50 depending on the apps).', actions: ['commande'] },
+    { mots: ['hud', 'ui', 'interface', 'menu', 'ecran', 'carte identite', 'id', 'tablette', 'widget', 'umg'],
+      fr: 'On fait des HUD et interfaces sur mesure : HUD joueur (argent, vie, métier), carte d\'identité, menus, tablettes métier… À partir de 20 €.',
+      en: 'We make custom HUDs and interfaces: player HUD (money, health, job), ID card, menus, job tablets… From €20.', actions: ['commande'] },
+    { mots: ['verse', 'systeme', 'script', 'code', 'metier', 'economie', 'banque', 'sauvegarde', 'permis', 'system'],
+      fr: 'On code des systèmes en Verse : métiers, économie, banque, sauvegarde, permis, panel admin… Système simple à partir de 5 €, avancé 20 à 50 €.',
+      en: 'We code Verse systems: jobs, economy, bank, saving, licences, admin panel… Simple system from €5, advanced €20–50.', actions: ['sim', 'commande'] },
+    { mots: ['staff', 'admin', 'panel', 'whitelist', 'wl', 'blacklist', 'bl', 'moderation', 'cage', 'logs'],
+      fr: 'On fait des outils staff : panel admin, whitelist, blacklist, cage HRP, logs… de quoi bien gérer ton serveur RP.',
+      en: 'We make staff tools: admin panel, whitelist, blacklist, OOC cage, logs… everything to run your RP server.', actions: ['commande'] },
+    { mots: ['commander', 'commande', 'acheter', 'order', 'buy', 'devis', 'quote', 'ticket', 'comment faire', 'demarrer'],
+      fr: 'Pour commander :\n1. Remplis le formulaire sur le site (ou ouvre un ticket Commande sur Discord)\n2. On t\'envoie un devis avec le prix et le délai\n3. Tu paies 50 % pour lancer, le reste à la livraison',
+      en: 'To order:\n1. Fill in the form on the site (or open an Order ticket on Discord)\n2. We send you a quote with price and deadline\n3. You pay 50% to start, the rest on delivery', actions: ['commande', 'discord'] },
+    { mots: ['payer', 'paiement', 'paypal', 'pixpay', 'apple pay', 'carte', 'pay', 'payment', 'acompte', 'deposit'],
+      fr: 'Tu peux payer par PayPal, PixPay ou Apple Pay. Tu paies un acompte de 50 % au début, et le reste à la livraison.',
+      en: 'You can pay with PayPal, PixPay or Apple Pay. 50% deposit at the start, the rest on delivery.' },
+    { mots: ['delai', 'temps', 'combien de temps', 'quand', 'rapide', 'vite', 'urgent', 'long', 'deadline', 'how long', 'semaine', 'jours'],
+      fr: 'Ça dépend du projet : quelques jours pour un système simple, plusieurs semaines pour une grosse map. Le délai est toujours écrit dans le devis. Pressé ? Choisis « Urgent » dans le formulaire (supplément possible).',
+      en: 'It depends: a few days for a simple system, several weeks for a big map. The deadline is always in the quote. In a hurry? Pick "Urgent" in the form (extra cost possible).', actions: ['commande'] },
+    { poids: 3, mots: ['bug', 'probleme', 'marche pas', 'casse', 'erreur', 'crash', 'garantie', 'sav', 'broken', 'warranty', 'fix'],
+      fr: 'Un bug ? 🛠️ Si on t\'a livré il y a moins de 14 jours, on corrige gratuitement (garantie). Sinon, la correction de bug est gratuite pour les petits soucis. Signale-le avec le formulaire.',
+      en: 'A bug? 🛠️ Delivered by us less than 14 days ago? We fix it for free (warranty). Otherwise small bug fixes are free too. Report it with the form.', actions: ['bug', 'discord'] },
+    { mots: ['modif', 'modification', 'changer', 'changement', 'retouche', 'change'],
+      fr: '2 modifications sont offertes après la livraison. Au-delà, on te fait un petit devis.',
+      en: '2 changes are free after delivery. Beyond that, we make you a small quote.' },
+    { mots: ['promo', 'reduction', 'code', 'remise', 'solde', 'discount', 'gratuit', 'free', 'fidelite'],
+      fr: 'Les codes promo sont annoncés sur notre Discord (active « Notifs promos » dans les rôles) ! Tu peux les entrer dans le simulateur ou le formulaire. Et à ta 10e commande, -10 % automatique 🎁',
+      en: 'Promo codes are announced on our Discord (turn on "Notifs promos" in roles)! Enter them in the calculator or the form. And your 10th order gets -10% automatically 🎁', actions: ['discord', 'sim'] },
+    { mots: ['installer', 'installation', 'ma map', 'mon projet', 'compatible', 'install', 'marche sur'],
+      fr: 'Si ta map est sur UEFN, ça marche ! On t\'envoie les fichiers à ajouter à ton projet et on t\'explique comment faire. On peut aussi travailler directement sur ton projet si tu nous invites.',
+      en: 'If your map is on UEFN, it works! We send you the files to add and explain how. We can also work directly in your project if you invite us.' },
+    { mots: ['recrut', 'postuler', 'rejoindre equipe', 'job', 'travailler', 'dev', 'builder', 'modo', 'hiring', 'apply', 'candidature'],
+      fr: 'On recrute parfois des devs Verse, builders et modos ! Regarde le salon recrutement sur notre Discord : si c\'est ouvert, clique sur « Postuler ».',
+      en: 'We sometimes hire Verse devs, builders and mods! Check the recruitment channel on our Discord: if it\'s open, click "Apply".', actions: ['discord', 'equipe'] },
+    { mots: ['discord', 'serveur', 'contact', 'joindre', 'parler', 'humain', 'equipe', 'team', 'question'],
+      fr: 'Toute l\'équipe est sur notre Discord, c\'est là qu\'on répond le plus vite !',
+      en: 'The whole team is on our Discord, that\'s where we reply fastest!', actions: ['discord'] },
+    { mots: ['ouverture', 'ouvre', 'quand ouvrez', 'lancement', 'opening', 'launch'],
+      fr: 'MapLab ouvre officiellement le samedi 12 décembre ! Le compte à rebours est tout en haut du site 🚀',
+      en: 'MapLab officially opens on Saturday 12 December! The countdown is at the top of the site 🚀' },
+    { mots: ['merci', 'thanks', 'thx', 'cool', 'parfait', 'super', 'top', 'nickel'],
+      fr: 'Avec plaisir ! 🧡 Autre chose ?', en: 'You\'re welcome! 🧡 Anything else?' },
+  ];
+  const ACTIONS = {
+    sim: ['🧮 Calculer mon prix', '🧮 Price calculator', '#sim'], commande: ['🛒 Commander', '🛒 Order', '#pre'],
+    bug: ['🐞 Signaler un bug', '🐞 Report a bug', '#bug'], tarifs: ['💶 Voir les tarifs', '💶 See prices', '#tarifs'],
+    faq: ['❓ FAQ', '❓ FAQ', '#faq'], equipe: ['👥 L\'équipe', '👥 The team', '#equipe'], maps: ['🗺️ Nos maps', '🗺️ Our maps', '#maps'],
+    discord: ['💬 Rejoindre le Discord', '💬 Join Discord', DISCORD_URL],
+  };
+  const SUGG = [['Combien coûte une map ?', 'How much is a map?'], ['Comment commander ?', 'How do I order?'],
+                ['Vous faites des téléphones ?', 'Do you make phones?'], ['J\'ai un bug', 'I have a bug']];
+  const nrm = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const lev = (a, b) => {
+    if (Math.abs(a.length - b.length) > 2) return 9;
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[a.length][b.length];
+  };
+  const wordHit = (words, k) => words.some(w => w === k || (k.length >= 3 && w.startsWith(k)) || (k.length >= 5 && w.length >= 4 && lev(w, k) <= (k.length >= 8 ? 2 : 1)));
+  const findAnswer = (q) => {
+    const t = nrm(q), words = t.split(' ');
+    let best = null, bestScore = 0;
+    for (const r of REPONSES) {
+      let sc = 0;
+      for (const m of r.mots) {
+        const k = nrm(m);
+        if (k.includes(' ') ? t.includes(k) : wordHit(words, k)) sc += (k.includes(' ') ? 2 : 1) * (r.poids || 1);
+      }
+      if (sc > bestScore) { bestScore = sc; best = r; }
+    }
+    // le lexique RP du site ("c'est quoi la WL ?")
+    if (/(quoi|veut dire|signifie|what is|meaning|c est)/.test(t)) {
+      for (const [w, d, de] of lexique) if (words.includes(nrm(w))) return { fr: `${w} : ${d}`, en: `${w}: ${de}` };
+    }
+    return bestScore > 0 ? best : null;
+  };
+  const msgs = document.getElementById('mb-msgs'), box = document.getElementById('ml-bot'), btnBot = document.getElementById('ml-bot-btn');
+  const add = (who, text, acts) => {
+    const m = document.createElement('div'); m.className = 'mb-m ' + who; m.textContent = text;
+    if (acts && acts.length) {
+      const a = document.createElement('div'); a.className = 'mb-acts';
+      for (const k of acts) {
+        const [fr, en, href] = ACTIONS[k];
+        const l = document.createElement('a'); l.textContent = T(fr, en); l.href = href;
+        if (href.startsWith('http')) { l.target = '_blank'; l.rel = 'noopener'; }
+        else l.addEventListener('click', () => { if (innerWidth < 700) toggleBot(false); });
+        a.append(l);
+      }
+      m.append(a);
+    }
+    msgs.append(m); msgs.scrollTop = msgs.scrollHeight;
+  };
+  const answer = (q) => {
+    add('me', q);
+    const typing = document.createElement('div'); typing.className = 'mb-m bot mb-typing'; typing.innerHTML = '<i></i><i></i><i></i>';
+    msgs.append(typing); msgs.scrollTop = msgs.scrollHeight;
+    setTimeout(() => {
+      typing.remove();
+      const r = findAnswer(q);
+      if (r) add('bot', T(r.fr, r.en), r.actions);
+      else add('bot', T('Je n\'ai pas la réponse à ça 😅 Pose ta question à l\'équipe sur le Discord, elle te répondra vite !',
+                         'I don\'t know that one 😅 Ask the team on Discord, they\'ll reply quickly!'), ['discord']);
+    }, 500 + Math.random() * 400);
+  };
+  let started = false;
+  const toggleBot = (open) => {
+    box.hidden = !open; btnBot.setAttribute('aria-expanded', open);
+    if (open && !started) {
+      started = true;
+      add('bot', T('Salut ! 👋 Je suis l\'assistant MapLab. Pose-moi ta question, ou choisis :', 'Hi! 👋 I\'m the MapLab assistant. Ask your question, or pick one:'));
+      const c = document.createElement('div'); c.className = 'mb-chips';
+      for (const [fr, en] of SUGG) {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = T(fr, en);
+        b.addEventListener('click', () => answer(b.textContent)); c.append(b);
+      }
+      msgs.append(c);
+    }
+    if (open) setTimeout(() => document.getElementById('mb-in').focus(), 50);
+  };
+  btnBot.addEventListener('click', () => toggleBot(box.hidden));
+  document.getElementById('mb-close').addEventListener('click', () => toggleBot(false));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) toggleBot(false); });
+  document.getElementById('mb-form').addEventListener('submit', e => {
+    e.preventDefault(); const i = document.getElementById('mb-in'), q = i.value.trim();
+    if (q) { answer(q); i.value = ''; }
+  });
+
   // ================== FAQ : recherche ==================
   const faqQ = document.getElementById('faq-q');
   const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -966,5 +1157,6 @@ footer p{margin:0}
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 }
 </script>
+
 </body>
 </html>
