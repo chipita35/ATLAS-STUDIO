@@ -66,6 +66,8 @@ button.del{color:var(--ko);min-height:36px;padding:0 12px}
     <button role="tab" data-tab="dash" aria-selected="true">📊 Tableau de bord</button>
     <button role="tab" data-tab="tarifs" aria-selected="false">💶 Tarifs</button>
     <button role="tab" data-tab="projets" aria-selected="false">🏙️ Projets</button>
+    <button role="tab" data-tab="temoins" aria-selected="false">🎬 Témoignages</button>
+    <button role="tab" data-tab="logos" aria-selected="false">🏷️ Logos clients</button>
   </div>
 
   <section class="card" data-panel="dash">
@@ -91,6 +93,22 @@ button.del{color:var(--ko);min-height:36px;padding:0 12px}
     <div id="p-list"></div>
     <div class="row" style="margin-top:12px"><input id="p-new" placeholder="Nom du serveur RP"><button id="p-add">+ Ajouter</button></div>
     <div style="margin-top:18px"><button class="main" id="p-save">💾 Enregistrer sur le site</button><span class="msg" id="p-msg"></span></div>
+  </section>
+
+  <section class="card" data-panel="temoins" hidden>
+    <h2>🎬 Témoignages vidéo</h2>
+    <p class="m">Colle le lien d'une vidéo YouTube (ou Short) ou TikTok d'un client. Ils s'affichent sous les avis. Vide = rien n'apparaît.</p>
+    <div id="v-list"></div>
+    <div class="row" style="margin-top:12px"><button id="v-add">+ Ajouter un témoignage</button></div>
+    <div style="margin-top:18px"><button class="main" id="v-save">💾 Enregistrer sur le site</button><span class="msg" id="v-msg"></span></div>
+  </section>
+
+  <section class="card" data-panel="logos" hidden>
+    <h2>🏷️ Logos des serveurs clients</h2>
+    <p class="m">Le bandeau « Ils nous font confiance » sous les avis. Demande l'accord du client avant de mettre son logo. Vide = bandeau caché.</p>
+    <div id="l-list"></div>
+    <div class="row" style="margin-top:12px"><button id="l-add">+ Ajouter un serveur</button></div>
+    <div style="margin-top:18px"><button class="main" id="l-save">💾 Enregistrer sur le site</button><span class="msg" id="l-msg"></span></div>
   </section>
 </div>
 </main>
@@ -126,6 +144,15 @@ button.del{color:var(--ko);min-height:36px;padding:0 12px}
     const { sha } = await readJson(path);
     const body = { message, content: b64(JSON.stringify(data, null, 2)) };
     if (sha) body.sha = sha;
+    const r = await fetch(api(path), { method: 'PUT', headers: headers(), body: JSON.stringify(body) });
+    if (!r.ok) throw new Error(r.status);
+  }
+  async function writeImage(path, file, message) {
+    const buf = new Uint8Array(await file.arrayBuffer());
+    let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    const old = await fetch(api(path), { headers: headers() });
+    const body = { message, content: btoa(bin) };
+    if (old.ok) body.sha = (await old.json()).sha;
     const r = await fetch(api(path), { method: 'PUT', headers: headers(), body: JSON.stringify(body) });
     if (!r.ok) throw new Error(r.status);
   }
@@ -176,7 +203,12 @@ button.del{color:var(--ko);min-height:36px;padding:0 12px}
     tarifs = (ta.data && Array.isArray(ta.data.tarifs) && ta.data.tarifs.length) ? ta.data.tarifs : structuredClone(DEFAULT_TARIFS);
     projets = (pr.data && Array.isArray(pr.data.projets)) ? pr.data.projets : ['Sunset City RP', 'Paradise RP'];
     drawTarifs(); drawProjets();
+    const [te, cl] = await Promise.all(['temoignages.json', 'clients.json'].map(f => readJson(f).catch(() => ({ data: null }))));
+    temoins = (te.data && Array.isArray(te.data.temoignages)) ? te.data.temoignages : [];
+    logos = (cl.data && Array.isArray(cl.data.clients)) ? cl.data.clients : [];
+    drawTemoins(); drawLogos();
   }
+  let temoins = [], logos = [];
 
   // ---------- tarifs ----------
   const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -224,6 +256,58 @@ button.del{color:var(--ko);min-height:36px;padding:0 12px}
     say($('p-msg'), 'Enregistrement…', true);
     try { await writeJson('projets.json', { projets: projets.map(p => p.trim()).filter(Boolean) }, 'Projets modifiés depuis le panel'); say($('p-msg'), '✅ Enregistré ! Le site change d\'ici 1 à 2 minutes.', true); }
     catch (e) { say($('p-msg'), '❌ Erreur ' + e.message, false); }
+  });
+
+  // ---------- témoignages ----------
+  function drawTemoins() {
+    $('v-list').innerHTML = temoins.map((t, i) => `
+      <div class="t-row" data-v="${i}">
+        <input data-k="nom" value="${esc(t.nom)}" placeholder="Pseudo du client">
+        <input data-k="serveur" value="${esc(t.serveur)}" placeholder="Son serveur (facultatif)">
+        <input data-k="video" value="${esc(t.video)}" placeholder="Lien YouTube ou TikTok">
+        <button class="del" data-vdel="${i}" title="Supprimer">✕</button>
+      </div>
+      <div class="t-row en" data-v="${i}"><input data-k="texte" value="${esc(t.texte)}" placeholder="Une phrase (facultatif)"></div>`).join('')
+      || '<p class="m">Aucun témoignage pour l\'instant.</p>';
+  }
+  $('v-list').addEventListener('input', e => { const r = e.target.closest('[data-v]'); if (r) temoins[+r.dataset.v][e.target.dataset.k] = e.target.value; });
+  $('v-list').addEventListener('click', e => { if (e.target.dataset.vdel !== undefined) { temoins.splice(+e.target.dataset.vdel, 1); drawTemoins(); } });
+  $('v-add').addEventListener('click', () => { temoins.push({ nom: '', serveur: '', video: '', texte: '' }); drawTemoins(); });
+  $('v-save').addEventListener('click', async () => {
+    const ok = /youtu\.?be|tiktok\.com/;
+    const clean = temoins.filter(t => t.video && ok.test(t.video));
+    if (clean.length < temoins.filter(t => t.video).length) return say($('v-msg'), '❌ Un lien n\'est ni YouTube ni TikTok.', false);
+    say($('v-msg'), 'Enregistrement…', true);
+    try { await writeJson('temoignages.json', { temoignages: clean }, 'Témoignages modifiés depuis le panel'); say($('v-msg'), '✅ Enregistré ! Le site change d\'ici 1 à 2 minutes.', true); }
+    catch (e) { say($('v-msg'), '❌ Erreur ' + e.message, false); }
+  });
+
+  // ---------- logos clients ----------
+  function drawLogos() {
+    $('l-list').innerHTML = logos.map((c, i) => `
+      <div class="t-row" data-l="${i}">
+        <input data-k="nom" value="${esc(c.nom)}" placeholder="Nom du serveur">
+        <label class="ck" style="flex:1">${c.logo ? '🖼️ ' + esc(c.logo.split('/').pop()) : 'Logo :'} <input type="file" accept="image/png,image/jpeg,image/webp" data-file="${i}"></label>
+        <button class="del" data-ldel="${i}" title="Supprimer">✕</button>
+      </div>`).join('') || '<p class="m">Aucun logo pour l\'instant.</p>';
+  }
+  $('l-list').addEventListener('input', e => { const r = e.target.closest('[data-l]'); if (r && e.target.dataset.k) logos[+r.dataset.l].nom = e.target.value; });
+  $('l-list').addEventListener('change', async e => {
+    if (e.target.dataset.file === undefined) return;
+    const f = e.target.files[0], i = +e.target.dataset.file; if (!f) return;
+    if (f.size > 1_000_000) return say($('l-msg'), '❌ Image trop lourde (1 Mo max).', false);
+    const ext = (f.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z]/g, '');
+    const path = `images/client-${Date.now()}.${ext}`;
+    say($('l-msg'), 'Envoi du logo…', true);
+    try { await writeImage(path, f, 'Logo client'); logos[i].logo = path; drawLogos(); say($('l-msg'), '✅ Logo envoyé. Pense à enregistrer.', true); }
+    catch (err) { say($('l-msg'), '❌ Erreur ' + err.message, false); }
+  });
+  $('l-list').addEventListener('click', e => { if (e.target.dataset.ldel !== undefined) { logos.splice(+e.target.dataset.ldel, 1); drawLogos(); } });
+  $('l-add').addEventListener('click', () => { logos.push({ nom: '', logo: '' }); drawLogos(); });
+  $('l-save').addEventListener('click', async () => {
+    say($('l-msg'), 'Enregistrement…', true);
+    try { await writeJson('clients.json', { clients: logos.filter(c => c.nom.trim()).map(c => ({ nom: c.nom.trim(), logo: c.logo || '' })) }, 'Logos clients modifiés depuis le panel'); say($('l-msg'), '✅ Enregistré ! Le site change d\'ici 1 à 2 minutes.', true); }
+    catch (e) { say($('l-msg'), '❌ Erreur ' + e.message, false); }
   });
 }
 </script>
