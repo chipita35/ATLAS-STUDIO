@@ -780,6 +780,20 @@ footer p{margin:0}
     else bugOk.innerHTML = T('L\'envoi n\'a pas marché : ouvre un ticket Support sur ', 'Sending failed: open a Support ticket on ') + `<a href="${DISCORD_URL}" target="_blank" rel="noopener">Discord</a>.`;
   });
 
+  // mode vacances (/vacances sur Discord) : bandeau + formulaire de commande bloqué
+  fetch('vacances.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => {
+    if (!v || !v.actif) return;
+    const msg = T('🏖️ Le studio fait une pause : les nouvelles commandes sont fermées', '🏖️ The studio is on a break: new orders are closed')
+      + (v.jusqu ? T(` jusqu'au ${v.jusqu}`, ` until ${v.jusqu}`) : '') + '.';
+    const band = document.createElement('div');
+    band.textContent = msg;
+    band.style.cssText = 'padding:14px 20px;border-radius:14px;background:rgba(242,177,52,.12);border:1px solid rgba(242,177,52,.45);color:var(--ink);font-weight:600;margin-bottom:20px';
+    const target = document.getElementById('pre');
+    target.parentNode.insertBefore(band, target);
+    for (const el of target.querySelectorAll('input,select,textarea,button')) el.disabled = true;
+    document.getElementById('sim-use').hidden = true;
+  }).catch(() => {});
+
   // tarifs et projets modifiables depuis le panel admin (tarifs.json / projets.json)
   fetch('tarifs.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
     if (j && Array.isArray(j.tarifs) && j.tarifs.length) {
