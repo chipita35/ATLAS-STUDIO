@@ -165,6 +165,11 @@ dialog.mod::backdrop{background:rgba(5,5,8,.75);backdrop-filter:blur(4px)}
 .job .ti{font-size:30px}.job h3{margin:8px 0 6px}.job p{margin:0;color:var(--mute);font-size:15px}.job ul{margin:10px 0 0;padding-left:18px;color:var(--mute);font-size:14px}
 .badge-open{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.4);color:#3DDC97;font-weight:600;font-size:14px;margin-bottom:18px}
 #sim-delai{display:block;margin-top:8px;color:var(--ink);font-size:14px;font-weight:600}#sim-delai small{display:block;font-weight:400}
+.prep{margin:0 0 26px;padding:22px 26px;border-radius:20px;background:rgba(255,106,31,.07);border:1px solid rgba(255,106,31,.35)}
+.prep h3{margin:0 0 10px;font-size:19px}.prep ul{margin:0;padding-left:20px;display:grid;gap:6px}.prep li span{color:var(--mute)}
+.prep p{margin:12px 0 0;color:var(--mute);font-size:14px}
+#fab{display:none}@media (max-width:760px){#fab{display:block;text-decoration:none;position:fixed;left:50%;bottom:16px;z-index:40;transform:translate(-50%,120px);padding:14px 26px;border-radius:999px;background:var(--or);color:#0F1420;font-weight:700;box-shadow:0 10px 30px -8px rgba(255,106,31,.6);transition:transform .35s}#fab.on{transform:translate(-50%,0)}body #totop{bottom:84px}}
+#offline{position:fixed;left:50%;top:76px;width:max-content;max-width:90vw;text-align:center;visibility:hidden;opacity:0;transform:translate(-50%,-20px);z-index:60;padding:10px 18px;border-radius:12px;background:#E0486A;color:#fff;font-weight:600;font-size:14px;transition:transform .3s,opacity .3s,visibility .3s}#offline.on{visibility:visible;opacity:1;transform:translate(-50%,0)}
 .socials{display:flex;gap:8px}.socials a{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);color:var(--ink)}
 .socials a:hover{border-color:var(--or);color:var(--or)}.socials svg{width:20px;height:20px}
 </style>
@@ -399,6 +404,16 @@ dialog.mod::backdrop{background:rgba(5,5,8,.75);backdrop-filter:blur(4px)}
 <section class="band" id="commander"><div class="wrap">
   <h2 data-en="How to order">Comment commander</h2>
   <p class="lead" data-en="Everything happens on our Discord, privately with the team.">Tout se passe sur notre Discord, en privé avec l'équipe.</p>
+  <div class="prep">
+    <h3 data-en="📋 Before ordering, prepare:">📋 Avant de commander, prépare :</h3>
+    <ul>
+      <li><b data-en="The name">Le nom</b> <span data-en="of your map and its theme (RP city, wild west, futuristic…)">de ta map et son thème (ville RP, far west, futuriste…)</span></li>
+      <li><b data-en="The style and colours">Le style et les couleurs</b> <span data-en="you want">que tu veux</span></li>
+      <li><b data-en="Your logo">Ton logo</b> <span data-en="made by you or a designer, preferably not by an AI">fait par toi ou un graphiste, de préférence pas par une IA</span></li>
+      <li><b data-en="A good base">Une bonne base</b> <span data-en="screenshots or examples of the build style you want">: des captures ou exemples du style de build que tu veux</span></li>
+    </ul>
+    <p data-en="The more you give us, the more precise and quick the quote 🚀">Plus tu nous en donnes, plus le devis est précis et rapide 🚀</p>
+  </div>
   <div class="steps">
     <div class="step"><h3 data-en="Join the Discord">Rejoins le Discord</h3><p data-en="Accept the rules to unlock the server.">Accepte le règlement pour débloquer le serveur.</p></div>
     <div class="step"><h3 data-en="Open an Order ticket">Ouvre un ticket Commande</h3><p data-en="With the form below, or on Discord in the support channel, Order button.">Avec le formulaire juste en dessous, ou sur Discord dans le salon support, bouton Commande.</p></div>
@@ -906,6 +921,7 @@ footer p{margin:0}
       field('Urgence', pre.urgence.value)];
     if (pre.options.value) fields.push(field('Options du simulateur', pre.options.value));
     if (formPromo > 0) fields.push(field('Code promo', `${pre.promo.value.trim().toUpperCase()} (-${formPromo} %)`));
+    for (const x of pre.querySelectorAll('[data-extra]')) { const v = (x.value || '').trim(); if (v) fields.push(field(x.dataset.extra, v.slice(0, 300))); }
     const sent = await sendHook({
       username: 'Site MapLab', allowed_mentions: { parse: [] },
       embeds: [{ title: '🛒 Nouvelle commande depuis le site', description: desc.slice(0, 1500), color: 0xFF7A3D,
@@ -914,6 +930,8 @@ footer p{margin:0}
     preSend.disabled = false;
     if (sent) {
       pre.reset(); promoMsg.textContent = '';
+      document.dispatchEvent(new CustomEvent('maplab:sent'));
+      confetti(preOk);
       preOk.innerHTML = T('✅ Demande envoyée ! Ton ticket s\'ouvre sur Discord dans la catégorie TICKETS. ', '✅ Request sent! Your ticket opens on Discord in the TICKETS category. ') +
         `<a class="discord" href="${DISCORD_URL}" target="_blank" rel="noopener">${T('Ouvrir le Discord', 'Open Discord')}</a>`;
     } else {
@@ -938,7 +956,8 @@ footer p{margin:0}
     const sent = await sendHook({
       username: 'Site MapLab', allowed_mentions: { parse: [] },
       embeds: [{ title: '🐞 Bug signalé depuis le site', description: desc.slice(0, 1500), color: 0xE0486A,
-                 fields: [field('Pseudo Discord', pseudo.slice(0, 40)), field('Map ou système', bugf.map.value.trim().slice(0, 80))],
+                 fields: [field('Pseudo Discord', pseudo.slice(0, 40)), field('Map ou système', bugf.map.value.trim().slice(0, 80)),
+                          ...[...bugf.querySelectorAll('[data-extra]')].filter(x => x.value.trim()).map(x => field(x.dataset.extra, x.value.trim().slice(0, 300)))],
                  footer: { text: 'atlas-site-bug' } }]
     }, img.file);
     btn.disabled = false;
@@ -1149,6 +1168,9 @@ footer p{margin:0}
   // >>> Pour ajouter une réponse : copie un bloc { mots, fr, en, actions } et change-le.
   // actions possibles : 'sim' (simulateur), 'commande' (formulaire), 'bug', 'discord', 'tarifs', 'faq', 'equipe', 'maps'
   const REPONSES = [
+    { poids: 4, mots: ['fournir', 'preparer', 'prepare', 'faut quoi', 'besoin de quoi', 'envoyer quoi', 'avant de commander', 'what do i need', 'prepare'],
+      fr: '📋 Avant de commander, prépare :\n• Le nom de ta map et son thème\n• Le style et les couleurs\n• Ton logo (fait par toi ou un graphiste, de préférence pas par une IA)\n• Une bonne base : des captures ou exemples du style de build que tu veux\nPlus tu en donnes, plus le devis est précis !',
+      en: '📋 Before ordering, prepare:\n• Your map\'s name and theme\n• The style and colours\n• Your logo (made by you or a designer, preferably not by an AI)\n• A good base: screenshots or examples of the build style you want\nThe more you give, the more precise the quote!' },
     { mots: ['bonjour', 'salut', 'slt', 'yo', 'coucou', 'hello', 'hi', 'hey', 'wesh', 'bonsoir'],
       fr: 'Salut ! 👋 Je suis l\'assistant MapLab. Pose-moi ta question sur nos maps, nos prix ou comment commander !',
       en: 'Hi! 👋 I\'m the MapLab assistant. Ask me about our maps, prices or how to order!' },
@@ -1324,6 +1346,37 @@ footer p{margin:0}
   const hideLoader = () => { loader.classList.add('done'); setTimeout(() => loader.remove(), 600); };
   if (document.readyState === 'complete') hideLoader(); else addEventListener('load', hideLoader);
   setTimeout(hideLoader, 2500);
+
+  // 🎉 confettis quand une demande part (rien si les animations sont coupées)
+  function confetti(from) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.anim === 'off') return;
+    const r = from.getBoundingClientRect(), cols = ['#FF6A1F', '#FFC93C', '#3DDC97', '#3DA5FF', '#E0486A'];
+    for (let i = 0; i < 70; i++) {
+      const c = document.createElement('i');
+      c.style.cssText = `position:fixed;left:${r.left + 20}px;top:${r.top}px;width:8px;height:12px;border-radius:2px;z-index:99;pointer-events:none;background:${cols[i % 5]}`;
+      document.body.append(c);
+      const a = Math.random() * Math.PI - Math.PI, v = 250 + Math.random() * 350;
+      c.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 },
+                 { transform: `translate(${Math.cos(a) * v}px,${Math.sin(a) * v + 500}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }],
+                { duration: 1400 + Math.random() * 600, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => c.remove();
+    }
+  }
+
+  // 📱 bouton « Commander » qui reste en bas de l'écran sur téléphone
+  const fab = document.createElement('a');
+  fab.href = '#commander'; fab.id = 'fab'; fab.textContent = T('🛒 Commander', '🛒 Order');
+  document.body.append(fab); renders.push(() => fab.textContent = T('🛒 Commander', '🛒 Order'));
+  const cmdSec = document.getElementById('commander');
+  addEventListener('scroll', () => {
+    const r = cmdSec.getBoundingClientRect();
+    fab.classList.toggle('on', scrollY > innerHeight * .8 && (r.top > innerHeight || r.bottom < 0));
+  }, { passive: true });
+
+  // 📶 message si la connexion est coupée
+  const net = document.createElement('div'); net.id = 'offline'; net.setAttribute('role', 'status');
+  document.body.append(net);
+  const netState = () => { net.textContent = T('📶 Pas de connexion : certaines infos ne sont pas à jour.', '📶 No connection: some info may be out of date.'); net.classList.toggle('on', !navigator.onLine); };
+  addEventListener('online', netState); addEventListener('offline', netState); netState();
 
   // ================== LOT E ==================
   // >>> Tes réseaux (laisse '' pour cacher l'icône)
@@ -1540,7 +1593,7 @@ footer p{margin:0}
                  footer: { text: 'atlas-site-partenariat' } }]
     });
     btn.disabled = false;
-    if (sent) { partf.reset(); partOk.textContent = T('✅ Envoyé ! Un ticket Partenariat s\'ouvre sur Discord.', '✅ Sent! A Partnership ticket opens on Discord.'); }
+    if (sent) { confetti(partOk); partf.reset(); partOk.textContent = T('✅ Envoyé ! Un ticket Partenariat s\'ouvre sur Discord.', '✅ Sent! A Partnership ticket opens on Discord.'); }
     else partOk.innerHTML = T('L\'envoi n\'a pas marché : ouvre un ticket Partenariat sur ', 'Sending failed: open a Partnership ticket on ') + `<a href="${DISCORD_URL}" target="_blank" rel="noopener">Discord</a>.`;
   });
 
@@ -1576,5 +1629,6 @@ footer p{margin:0}
 }
 </script>
 
+<script src="plus.js" defer></script>
 </body>
 </html>

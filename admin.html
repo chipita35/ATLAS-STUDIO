@@ -68,6 +68,10 @@ button.del{color:var(--ko);min-height:36px;padding:0 12px}
     <button role="tab" data-tab="projets" aria-selected="false">🏙️ Projets</button>
     <button role="tab" data-tab="temoins" aria-selected="false">🎬 Témoignages</button>
     <button role="tab" data-tab="logos" aria-selected="false">🏷️ Logos clients</button>
+    <button role="tab" data-tab="maps" aria-selected="false">🗺️ Maps</button>
+    <button role="tab" data-tab="textes" aria-selected="false">✏️ Textes et sections</button>
+    <button role="tab" data-tab="histo" aria-selected="false">🕓 Historique</button>
+    <button role="tab" data-tab="export" aria-selected="false">📦 Export</button>
   </div>
 
   <section class="card" data-panel="dash">
@@ -109,6 +113,43 @@ button.del{color:var(--ko);min-height:36px;padding:0 12px}
     <div id="l-list"></div>
     <div class="row" style="margin-top:12px"><button id="l-add">+ Ajouter un serveur</button></div>
     <div style="margin-top:18px"><button class="main" id="l-save">💾 Enregistrer sur le site</button><span class="msg" id="l-msg"></span></div>
+  </section>
+
+  <section class="card" data-panel="maps" hidden>
+    <h2>🗺️ Infos des maps</h2>
+    <p class="m">Les maps sont ajoutées par le bot (/site-map-ajouter). Ici tu complètes : joueurs max, systèmes inclus, coup de cœur, map de la semaine, plan vu du dessus…</p>
+    <div id="m-list"></div>
+    <div style="margin-top:18px"><button class="main" id="m-save">💾 Enregistrer sur le site</button><span class="msg" id="m-msg"></span></div>
+  </section>
+
+  <section class="card" data-panel="textes" hidden>
+    <h2>✏️ Textes et sections du site</h2>
+    <p class="m">Tout ça est rangé dans site.json. Le site le lit tout seul.</p>
+    <h3>📢 Bandeau d'info programmé</h3>
+    <div class="row"><label>Texte<input id="b-txt" maxlength="160" placeholder="🎉 -10 % tout le week-end !"></label>
+      <label>Début<input id="b-deb" type="datetime-local"></label><label>Fin<input id="b-fin" type="datetime-local"></label></div>
+    <h3 style="margin-top:18px">👁️ Sections à cacher</h3><div id="sec-list" class="row" style="gap:8px"></div>
+    <label style="margin-top:12px">Ordre des sections (une par ligne, vide = ordre normal)<textarea id="sec-ordre" rows="4" placeholder="services&#10;maps&#10;tarifs"></textarea></label>
+    <label style="margin-top:12px">❓ Questions en plus dans la FAQ (une par ligne : question | réponse)<textarea id="faq-x" rows="5"></textarea></label>
+    <label style="margin-top:12px">📘 Mots en plus dans le lexique (un par ligne : mot | définition)<textarea id="lex-x" rows="4"></textarea></label>
+    <label style="margin-top:12px">🖊️ Remplacer un texte (un par ligne : sélecteur CSS | nouveau texte, ex : #maps-lead | Nos maps RP)<textarea id="txt-x" rows="4"></textarea></label>
+    <label style="margin-top:12px">🖼️ Image de partage du site (og.png, 1200×630)<input type="file" id="og-file" accept="image/png,image/jpeg"></label>
+    <label style="margin-top:12px">🖥️ Ajouter un fond d'écran à télécharger (fonds/)<input type="file" id="fond-file" accept="image/png,image/jpeg"></label>
+    <div style="margin-top:18px"><button id="t-prev">👀 Aperçu</button> <button class="main" id="t-save">💾 Enregistrer</button><span class="msg" id="t-msg"></span></div>
+    <pre id="t-pv" hidden style="white-space:pre-wrap;background:var(--bg);padding:12px;border-radius:10px;font-size:12px;margin-top:12px"></pre>
+  </section>
+
+  <section class="card" data-panel="histo" hidden>
+    <h2>🕓 Historique des modifications</h2>
+    <p class="m">Qui a modifié quoi sur le site. « Annuler » remet les fichiers de cette modification comme ils étaient juste avant.</p>
+    <button id="h-load">🔄 Charger</button><span class="msg" id="h-msg"></span>
+    <div id="h-list" style="margin-top:12px"></div>
+  </section>
+
+  <section class="card" data-panel="export" hidden>
+    <h2>📦 Exporter toutes les données du site</h2>
+    <p class="m">Télécharge un seul fichier avec tous les fichiers .json du site (sauvegarde).</p>
+    <button class="main" id="x-go">📥 Télécharger</button><span class="msg" id="x-msg"></span>
   </section>
 </div>
 </main>
@@ -309,6 +350,137 @@ button.del{color:var(--ko);min-height:36px;padding:0 12px}
     try { await writeJson('clients.json', { clients: logos.filter(c => c.nom.trim()).map(c => ({ nom: c.nom.trim(), logo: c.logo || '' })) }, 'Logos clients modifiés depuis le panel'); say($('l-msg'), '✅ Enregistré ! Le site change d\'ici 1 à 2 minutes.', true); }
     catch (e) { say($('l-msg'), '❌ Erreur ' + e.message, false); }
   });
+  // ---------- images : compression automatique (S270 / S271) ----------
+  async function compress(file, maxW = 1600, q = 0.85) {
+    if (!file.type.startsWith('image/') || file.size < 300_000) return file;
+    const img = await createImageBitmap(file);
+    const k = Math.min(1, maxW / img.width), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const type = file.type === 'image/png' && file.size < 1_500_000 ? 'image/png' : 'image/jpeg';
+    const blob = await new Promise(r => c.toBlob(r, type, q));
+    return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.\w+$/, type === 'image/png' ? '.png' : '.jpg'), { type }) : file;
+  }
+
+  // ---------- maps ----------
+  let mapsData = [];
+  const SECTIONS = ['services', 'process', 'outils', 'projets', 'maps', 'realisations', 'tarifs', 'commander', 'simulateurs', 'equipe',
+                    'recrutement', 'avis', 'confiance', 'bug', 'partenariat', 'communaute', 'astuces', 'discord-infos', 'guides', 'faq', 'lexique', 'fonds'];
+  function drawMaps() {
+    $('m-list').innerHTML = mapsData.map((m, i) => `<div class="card" style="background:var(--bg)"><b>${esc(m.titre)}</b>
+      <div class="row" style="margin-top:8px"><label>Joueurs max<input data-m="${i}" data-k="joueurs" type="number" value="${esc(m.joueurs)}"></label>
+      <label>Systèmes (virgules)<input data-m="${i}" data-k="systemes" value="${esc((m.systemes || []).join(', '))}"></label>
+      <label>Plateformes<input data-m="${i}" data-k="plateformes" value="${esc(m.plateformes)}" placeholder="PC, console, mobile"></label></div>
+      <div class="row" style="margin-top:8px"><label>Temps de création<input data-m="${i}" data-k="temps" value="${esc(m.temps)}" placeholder="3 semaines"></label>
+      <label>Fait avec<input data-m="${i}" data-k="outils" value="${esc(m.outils)}" placeholder="UEFN, Blender"></label>
+      <label>Crédits<input data-m="${i}" data-k="credits" value="${esc(m.credits)}"></label><label>Date<input data-m="${i}" data-k="date" type="date" value="${esc(m.date)}"></label></div>
+      <div class="row" style="margin-top:8px;align-items:center"><label style="display:flex;gap:6px;align-items:center"><input data-m="${i}" data-k="coeur" type="checkbox" ${m.coeur ? 'checked' : ''} style="width:18px"> Coup de cœur</label>
+      <label style="display:flex;gap:6px;align-items:center"><input data-m="${i}" data-k="semaine" type="checkbox" ${m.semaine ? 'checked' : ''} style="width:18px"> Map de la semaine</label>
+      <label>Plan vu du dessus ${m.plan ? '✅' : ''}<input data-plan="${i}" type="file" accept="image/*"></label></div></div>`).join('') || '<p class="m">Aucune map pour l\'instant.</p>';
+  }
+  $('m-list').addEventListener('input', e => {
+    const t = e.target, i = t.dataset.m; if (i === undefined) return; const k = t.dataset.k, m = mapsData[+i];
+    if (k === 'semaine' && t.checked) mapsData.forEach(x => x.semaine = false);
+    m[k] = t.type === 'checkbox' ? t.checked : k === 'systemes' ? t.value.split(',').map(x => x.trim()).filter(Boolean) : k === 'joueurs' ? (+t.value || undefined) : t.value;
+  });
+  $('m-list').addEventListener('change', async e => {
+    if (e.target.dataset.plan === undefined) return; const i = +e.target.dataset.plan, f0 = e.target.files[0]; if (!f0) return;
+    say($('m-msg'), 'Envoi du plan…', true);
+    try { const f = await compress(f0); const path = `images/plan-${mapsData[i].id || i}.${f.type === 'image/png' ? 'png' : 'jpg'}`;
+      await writeImage(path, f, 'Plan de map'); mapsData[i].plan = path; drawMaps(); say($('m-msg'), '✅ Plan envoyé. Pense à enregistrer.', true); }
+    catch (err) { say($('m-msg'), '❌ ' + err.message, false); }
+  });
+  $('m-save').addEventListener('click', async () => {
+    say($('m-msg'), 'Enregistrement…', true);
+    try { const cur = await readJson('maps.json'); const live = (cur.data && cur.data.maps) || [];
+      const byId = Object.fromEntries(mapsData.map(m => [m.id, m]));
+      const keys = ['joueurs', 'systemes', 'plateformes', 'temps', 'outils', 'credits', 'date', 'coeur', 'semaine', 'plan'];
+      for (const m of live) { const x = byId[m.id]; if (x) for (const k of keys) { if (x[k] === undefined || x[k] === '' || x[k] === false) delete m[k]; else m[k] = x[k]; } }
+      await writeJson('maps.json', { maps: live }, 'Infos des maps modifiées depuis le panel'); say($('m-msg'), '✅ Enregistré !', true); }
+    catch (e) { say($('m-msg'), '❌ Erreur ' + e.message, false); }
+  });
+
+  // ---------- textes et sections ----------
+  let siteCfg = {};
+  const lines = (id) => $(id).value.split('\n').map(l => l.split('|').map(x => x.trim())).filter(p => p[0] && p[1]);
+  function drawTextes() {
+    const b = siteCfg.bandeau || {}; $('b-txt').value = b.texte || ''; $('b-deb').value = b.debut || ''; $('b-fin').value = b.fin || '';
+    const hide = new Set(siteCfg.cachees || []);
+    $('sec-list').innerHTML = SECTIONS.map(id => `<label style="display:flex;gap:6px;align-items:center;flex:0 0 auto;font-weight:500"><input type="checkbox" data-sec="${id}" ${hide.has(id) ? 'checked' : ''} style="width:16px">${id}</label>`).join('');
+    $('sec-ordre').value = (siteCfg.ordre || []).join('\n');
+    $('faq-x').value = (siteCfg.faq || []).map(x => `${x.q} | ${x.r}`).join('\n');
+    $('lex-x').value = (siteCfg.lexique || []).map(x => `${x.m} | ${x.d}`).join('\n');
+    $('txt-x').value = Object.entries(siteCfg.textes || {}).map(([k, v]) => `${k} | ${v}`).join('\n');
+  }
+  const buildCfg = () => ({
+    bandeau: $('b-txt').value.trim() ? { texte: $('b-txt').value.trim(), debut: $('b-deb').value || null, fin: $('b-fin').value || null } : null,
+    cachees: [...document.querySelectorAll('[data-sec]:checked')].map(c => c.dataset.sec),
+    ordre: $('sec-ordre').value.split('\n').map(x => x.trim()).filter(Boolean),
+    faq: lines('faq-x').map(([q, r]) => ({ q, r })), lexique: lines('lex-x').map(([m, d]) => ({ m, d })),
+    textes: Object.fromEntries(lines('txt-x')) });
+  $('t-prev').addEventListener('click', () => { $('t-pv').hidden = false; $('t-pv').textContent = JSON.stringify(buildCfg(), null, 2); });
+  $('t-save').addEventListener('click', async () => {
+    say($('t-msg'), 'Enregistrement…', true);
+    try {
+      const og = $('og-file').files[0], fond = $('fond-file').files[0];
+      if (og) await writeImage('og.png', await compress(og, 1200), 'Image de partage');
+      if (fond) { const f = await compress(fond, 3840, .9); await writeImage('fonds/' + f.name.toLowerCase().replace(/[^a-z0-9.-]/g, '-'), f, 'Nouveau fond d\'écran'); }
+      siteCfg = buildCfg(); await writeJson('site.json', siteCfg, 'Textes et sections modifiés depuis le panel');
+      say($('t-msg'), '✅ Enregistré ! Le site change d\'ici 1 à 2 minutes.', true);
+    } catch (e) { say($('t-msg'), '❌ Erreur ' + e.message, false); }
+  });
+
+  // ---------- historique + annuler ----------
+  $('h-load').addEventListener('click', async () => {
+    say($('h-msg'), 'Chargement…', true);
+    try {
+      const r = await fetch(`https://api.github.com/repos/${REPO}/commits?per_page=25`, { headers: headers() });
+      if (!r.ok) throw new Error(r.status);
+      const list = await r.json();
+      $('h-list').innerHTML = list.map(c => `<div class="row" style="border-bottom:1px solid var(--line);padding:8px 0;align-items:center">
+        <div style="flex:3 1 300px"><b>${esc(c.commit.message.split('\n')[0])}</b><br><small style="color:var(--mute)">${esc(c.commit.author.name)} · ${new Date(c.commit.author.date).toLocaleString('fr-FR')}</small></div>
+        <button data-undo="${c.sha}" style="flex:0 0 auto">↩️ Annuler</button></div>`).join('');
+      say($('h-msg'), '', true);
+    } catch (e) { say($('h-msg'), '❌ ' + e.message, false); }
+  });
+  $('h-list').addEventListener('click', async e => {
+    const sha = e.target.dataset.undo; if (!sha) return;
+    if (!confirm('Remettre les fichiers de cette modification comme avant ?')) return;
+    say($('h-msg'), 'Annulation…', true);
+    try {
+      const c = await (await fetch(`https://api.github.com/repos/${REPO}/commits/${sha}`, { headers: headers() })).json();
+      const parent = c.parents[0] && c.parents[0].sha; if (!parent) throw new Error('pas de version d\'avant');
+      for (const f of c.files || []) {
+        if (!f.filename.endsWith('.json')) continue;
+        const old = await fetch(api(f.filename) + `?ref=${parent}`, { headers: headers() });
+        if (old.status === 404) continue;
+        const j = await old.json(); await writeJson(f.filename, JSON.parse(unb64(j.content)), `Annulation : ${c.commit.message.split('\n')[0]}`);
+      }
+      say($('h-msg'), '✅ Annulé (fichiers .json remis comme avant).', true);
+    } catch (err) { say($('h-msg'), '❌ ' + err.message, false); }
+  });
+
+  // ---------- export ----------
+  $('x-go').addEventListener('click', async () => {
+    say($('x-msg'), 'Récupération…', true);
+    try {
+      const r = await fetch(`https://api.github.com/repos/${REPO}/contents/`, { headers: headers() });
+      const files = (await r.json()).filter(f => f.name.endsWith('.json'));
+      const out = {}; for (const f of files) out[f.name] = (await readJson(f.name)).data;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }));
+      a.download = `maplab-site-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+      say($('x-msg'), `✅ ${files.length} fichiers exportés.`, true);
+    } catch (e) { say($('x-msg'), '❌ ' + e.message, false); }
+  });
+
+  // chargement des nouveaux onglets
+  const oldLoad = loadAll;
+  loadAll = async function () {
+    await oldLoad();
+    const [mp, st] = await Promise.all(['maps.json', 'site.json'].map(f => readJson(f).catch(() => ({ data: null }))));
+    mapsData = structuredClone((mp.data && mp.data.maps) || []); siteCfg = st.data || {};
+    drawMaps(); drawTextes();
+  };
 }
 </script>
 </body>
